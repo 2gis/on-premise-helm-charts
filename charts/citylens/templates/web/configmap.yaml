@@ -97,8 +97,8 @@ data:
       {{- with .Values.pro }}
       ui_base_url: {{ .uiBaseUrl | squote }}
       client:
-        base_url: {{ .baseUrl }}
-        token: {{ .key }}
+        base_url: {{ .baseUrl | squote }}
+        token: {{ .key | squote }}
         verify_ssl: {{ .verifySsl }}
       {{- end }}
       topics:
