@@ -223,6 +223,7 @@ api:
 # @param web.auth.clientSecret Client Secret from keycloak. **Required**
 # @param web.auth.verifySsl Enable\Disable SSL check.
 # @param web.auth.pkce Enable\Disable PKCE (Proof Key for Code Exchange) in Authorization Code flow.
+# @param web.cookiesSecretKey Secret key for signing session cookies, as a hex string. **Required**
 
 # @section Custom settings
 
@@ -283,6 +284,8 @@ web:
     # - hosts:
     #   - citylens-web.example.com
     #   secretName: secret.tls
+
+  cookiesSecretKey: ''
 
   auth:
     enabled: false
