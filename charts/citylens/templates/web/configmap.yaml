@@ -38,6 +38,8 @@ data:
       postgres: {{ include "citylens.pgDSN"  . | squote }}
       postgres_pool_size: {{ .Values.web.pgPoolSize }}
       postgres_pool_max_overflow: {{ .Values.web.pgPoolMaxOverflow }}
+      postgres_pool_recycle_seconds: 1800
+      postgres_pool_timeout_seconds: 30
     kafka:
     {{- with .Values.kafka }}
       bootstrap_servers: {{ required "A valid .Values.kafka.bootstrap.servers entry required" .bootstrapServer | squote }}
