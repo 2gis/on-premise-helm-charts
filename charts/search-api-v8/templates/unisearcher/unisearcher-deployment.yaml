@@ -1,181 +1,182 @@
-{{- if .Values.unisearcher.enabled }}
+{{- $root := . -}}
+{{- range $poolId, $unisearcher := fromYaml (include "search-api-v8.unisearcher.instances" .) }}
+{{- $pool := $unisearcher }}
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "search-api-v8.fullname" . }}-unisearcher
+  name: {{ include "search-api-v8.unisearcher.poolFullname" (dict "root" $root "pool" $pool) }}
   labels:
-    {{- include "search-api-v8.labels" . | nindent 4 }}
-    search/part: unisearcher
-    {{- if (.Values.dgctlStorage).manifest }}
-    {{- with (include "search-api-v8.manifestCode" .) }}
+    {{- include "search-api-v8.unisearcher.poolLabels" (dict "root" $root "pool" $pool) | nindent 4 }}
+    {{- if ($root.Values.dgctlStorage).manifest }}
+    {{- with (include "search-api-v8.manifestCode" $root) }}
     manifest: {{ . | quote }}
-    {{- end }}{{- /* include "search-api-v8.manifestCode" */}}
-    {{- end }}{{- /* .Values.dgctlStorage */}}
+    {{- end }}
+    {{- end }}
 spec:
-  {{- if not .Values.unisearcher.hpa.enabled }}
-  replicas: {{ .Values.unisearcher.replicaCount }}
-  {{- end }}{{- /* not .Values.unisearcher.hpa.enabled */}}
+  {{- if not $unisearcher.hpa.enabled }}
+  replicas: {{ $unisearcher.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
-      {{- include "search-api-v8.selectorLabels" . | nindent 6 }}
-      search/part: unisearcher
-    {{- with .Values.unisearcher.matchLabels }}
-      {{- toYaml . | nindent 6 }}
-    {{- end }}{{- /* .Values.unisearcher.matchLabels */}}
+      {{- include "search-api-v8.unisearcher.poolSelectorLabels" (dict "root" $root "pool" $pool) | nindent 6 }}
   template:
     metadata:
       annotations:
-      {{- with .Values.unisearcher.podAnnotations }}
+      {{- with $unisearcher.podAnnotations }}
         {{- toYaml . | nindent 8 }}
-      {{- end }}{{- /* .Values.unisearcher.podAnnotations */}}
-        checksum/config: {{ (include (print $.Template.BasePath "/common/configmap.yaml") . | fromYaml).data | toYaml | sha256sum }}
+      {{- end }}
+        checksum/config: {{ (include "search-api-v8.unisearcher.poolConfigData" (dict "root" $root "pool" $pool "unisearcher" $unisearcher) | sha256sum) }}
         prometheus.io/path: "/metrics"
-        prometheus.io/port: {{ .Values.magg.ports.metrics | quote }}
+        prometheus.io/port: {{ $root.Values.magg.ports.metrics | quote }}
         prometheus.io/scrape: "true"
       labels:
-        {{- include "search-api-v8.labels" . | nindent 8 }}
-        search/part: unisearcher
+        {{- include "search-api-v8.unisearcher.poolLabels" (dict "root" $root "pool" $pool) | nindent 8 }}
         role: unisearcher
-      {{- with .Values.unisearcher.podLabels }}
+      {{- with $unisearcher.podLabels }}
         {{- toYaml . | nindent 8 }}
-      {{- end }}{{- /* .Values.unisearcher.podLabels */}}
+      {{- end }}
     spec:
       terminationGracePeriodSeconds: 120
-      {{- with .Values.unisearcher.imagePullSecrets }}
+      {{- with $unisearcher.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
-      {{- end }}{{- /* .Values.unisearcher.imagePullSecrets */}}
-      serviceAccountName: {{ include "search-api-v8.serviceAccountName" . }}
+      {{- end }}
+      serviceAccountName: {{ include "search-api-v8.serviceAccountName" $root }}
       securityContext:
-        {{- toYaml .Values.unisearcher.podSecurityContext | nindent 8 }}
+        {{- toYaml $unisearcher.podSecurityContext | nindent 8 }}
       containers:
         - name: unisearcher
           securityContext:
-            {{- toYaml .Values.unisearcher.securityContext | nindent 12 }}
-          image: '{{ required "A valid .Values.dgctlDockerRegistry entry required" .Values.dgctlDockerRegistry }}/{{ .Values.unisearcher.image.repository }}:{{ .Values.unisearcher.image.tag | default .Chart.AppVersion }}'
-          imagePullPolicy: {{ .Values.unisearcher.image.pullPolicy }}
-          {{- if .Values.customCAs.bundle }}
+            {{- toYaml $unisearcher.securityContext | nindent 12 }}
+          image: '{{ required "A valid .Values.dgctlDockerRegistry entry required" $root.Values.dgctlDockerRegistry }}/{{ $unisearcher.image.repository }}:{{ $unisearcher.image.tag | default $root.Chart.AppVersion }}'
+          imagePullPolicy: {{ $unisearcher.image.pullPolicy }}
+          {{- if $root.Values.customCAs.bundle }}
           env:
-            {{- include "search-api-v8.env.custom.ca.path" . | nindent 12 }}
-          {{- end }}{{- /* .Values.customCAs.bundle */}}
+            {{- include "search-api-v8.env.custom.ca.path" $root | nindent 12 }}
+          {{- end }}
           ports:
             - name: http-port
-              containerPort: {{ .Values.unisearcher.ports.http }}
+              containerPort: {{ $root.Values.unisearcher.ports.http }}
               protocol: TCP
             - name: grpc-port
-              containerPort: {{ .Values.unisearcher.ports.grpc }}
+              containerPort: {{ $root.Values.unisearcher.ports.grpc }}
               protocol: TCP
             - name: http-syncer
-              containerPort: {{ .Values.syncer.ports.http }}
+              containerPort: {{ $root.Values.syncer.ports.http }}
               protocol: TCP
-          {{- if .Values.unisearcher.livenessProbe.enabled }}
+          {{- if $unisearcher.livenessProbe.enabled }}
           livenessProbe:
-            {{- include "common.tplvalues.render" (dict "value" (omit .Values.unisearcher.livenessProbe "enabled") "context" $) | nindent 12 }}
-          {{- end }}{{- /* .Values.unisearcher.livenessProbe.enabled */}}
-          {{- if .Values.unisearcher.readinessProbe.enabled }}
+            {{- include "common.tplvalues.render" (dict "value" (omit $unisearcher.livenessProbe "enabled") "context" $root) | nindent 12 }}
+          {{- end }}
+          {{- if $unisearcher.readinessProbe.enabled }}
           readinessProbe:
-            {{- include "common.tplvalues.render" (dict "value" (omit .Values.unisearcher.readinessProbe "enabled") "context" $) | nindent 12 }}
-          {{- end -}}{{- /* .Values.unisearcher.readinessProbe.enabled */}}
-          {{- if .Values.unisearcher.startupProbe.enabled }}
+            {{- include "common.tplvalues.render" (dict "value" (omit $unisearcher.readinessProbe "enabled") "context" $root) | nindent 12 }}
+          {{- end }}
+          {{- if $unisearcher.startupProbe.enabled }}
           startupProbe:
-            {{- include "common.tplvalues.render" (dict "value" (omit .Values.unisearcher.startupProbe "enabled") "context" $) | nindent 12 }}
-          {{- end -}}{{- /* .Values.unisearcher.startupProbe.enabled */}}
+            {{- include "common.tplvalues.render" (dict "value" (omit $unisearcher.startupProbe "enabled") "context" $root) | nindent 12 }}
+          {{- end }}
           volumeMounts:
             - name: unisearcher-sentry
-              mountPath: {{ .Values.sentry.databasePath }}
+              mountPath: {{ $root.Values.sentry.databasePath }}
             - name: unisearcher-data
               mountPath: /data
             - name: unisearcher-config
               mountPath: /app/unisearcher_vars.yaml
-              subPath: unisearcher_vars.yaml
-          {{- if .Values.customCAs.bundle }}
-            {{- include "search-api-v8.custom.ca.volumeMounts" . | nindent 12 }}
-          {{- end }}{{- /* .Values.customCAs.bundle */}}
+              subPath: {{ include "search-api-v8.unisearcher.configKey" (dict "pool" $pool "name" "unisearcher_vars") }}
+          {{- if $root.Values.customCAs.bundle }}
+            {{- include "search-api-v8.custom.ca.volumeMounts" $root | nindent 12 }}
+          {{- end }}
           resources:
-            {{- toYaml .Values.unisearcher.resources | nindent 12 }}
+            {{- toYaml $unisearcher.resources | nindent 12 }}
         - name: syncer
           securityContext:
-            {{- toYaml .Values.syncer.securityContext | nindent 12 }}
-          image: '{{ required "A valid .Values.dgctlDockerRegistry entry required" .Values.dgctlDockerRegistry }}/{{ .Values.syncer.image.repository }}:{{ .Values.syncer.image.tag | default .Chart.AppVersion }}'
-          imagePullPolicy: {{ .Values.syncer.image.pullPolicy }}
+            {{- toYaml $root.Values.syncer.securityContext | nindent 12 }}
+          image: '{{ required "A valid .Values.dgctlDockerRegistry entry required" $root.Values.dgctlDockerRegistry }}/{{ $root.Values.syncer.image.repository }}:{{ $root.Values.syncer.image.tag | default $root.Chart.AppVersion }}'
+          imagePullPolicy: {{ $root.Values.syncer.image.pullPolicy }}
           resources:
-            {{- toYaml .Values.syncer.resources | nindent 12 }}
+            {{- toYaml $root.Values.syncer.resources | nindent 12 }}
           env:
             - name: GIN_MODE
               valueFrom:
                 configMapKeyRef:
-                  name: {{ include "search-api-v8.fullname" . }}
+                  name: {{ include "search-api-v8.fullname" $root }}
                   key: GIN_MODE
-            {{- if .Values.customCAs.bundle }}
-            {{- include "search-api-v8.env.custom.ca.path" . | nindent 12 }}
-            {{- end }}{{- /* .Values.customCAs.bundle */}}
+            {{- if $root.Values.customCAs.bundle }}
+            {{- include "search-api-v8.env.custom.ca.path" $root | nindent 12 }}
+            {{- end }}
           volumeMounts:
             - name: unisearcher-data
               mountPath: /data
             - name: unisearcher-config
               mountPath: /app/config.yaml
-              subPath: syncer-worker.yaml
-            {{- if .Values.customCAs.bundle }}
-              {{- include "search-api-v8.custom.ca.volumeMounts" . | nindent 12 }}
-            {{- end }}{{- /* .Values.customCAs.bundle */}}
-        {{- if .Values.magg.enabled }}
+              subPath: {{ include "search-api-v8.unisearcher.configKey" (dict "pool" $pool "name" "syncer-unisearcher") }}
+            {{- if $pool.id }}
+            - name: unisearcher-config
+              mountPath: /app/unisearcher-pool-assignment.yaml
+              subPath: unisearcher-pool-assignment.yaml
+            {{- end }}
+            {{- if $root.Values.customCAs.bundle }}
+              {{- include "search-api-v8.custom.ca.volumeMounts" $root | nindent 12 }}
+            {{- end }}
+        {{- if $root.Values.magg.enabled }}
         - name: magg
-          image: '{{ required "A valid .Values.dgctlDockerRegistry entry required" .Values.dgctlDockerRegistry }}/{{ .Values.magg.image.repository }}:{{ .Values.magg.image.tag | default .Chart.AppVersion }}'
-          imagePullPolicy: {{ .Values.magg.image.pullPolicy }}
+          image: '{{ required "A valid .Values.dgctlDockerRegistry entry required" $root.Values.dgctlDockerRegistry }}/{{ $root.Values.magg.image.repository }}:{{ $root.Values.magg.image.tag | default $root.Chart.AppVersion }}'
+          imagePullPolicy: {{ $root.Values.magg.image.pullPolicy }}
           env:
             - name: METRICS_AGGREGATOR_PORT
-              value: {{ .Values.magg.ports.metrics | quote }}
+              value: {{ $root.Values.magg.ports.metrics | quote }}
             - name: METRICS_AGGREGATOR_SOURCES
-              value: "http://127.0.0.1:{{ .Values.unisearcher.ports.monitor }}/metrics,\
-                      http://127.0.0.1:{{ .Values.syncer.ports.http }}/metrics"
+              value: "http://127.0.0.1:{{ $unisearcher.ports.monitor }}/metrics,http://127.0.0.1:{{ $root.Values.syncer.ports.http }}/metrics"
             - name: GOMAXPROCS
               value: "1"
-            {{- if .Values.customCAs.bundle }}
-            {{- include "search-api-v8.env.custom.ca.path" . | nindent 12 }}
-            {{- end }}{{- /* .Values.customCAs.bundle */}}
-          {{- if .Values.customCAs.bundle }}
+            {{- if $root.Values.customCAs.bundle }}
+            {{- include "search-api-v8.env.custom.ca.path" $root | nindent 12 }}
+            {{- end }}
+          {{- if $root.Values.customCAs.bundle }}
           volumeMounts:
-            {{- include "search-api-v8.custom.ca.volumeMounts" . | nindent 12 }}
-          {{- end }}{{- /* .Values.customCAs.bundle */}}
+            {{- include "search-api-v8.custom.ca.volumeMounts" $root | nindent 12 }}
+          {{- end }}
           ports:
-            - containerPort: {{ .Values.magg.ports.metrics }}
+            - containerPort: {{ $root.Values.magg.ports.metrics }}
           resources:
-            {{- toYaml .Values.magg.resources | nindent 12 }}
-        {{ end }}{{- /* .Values.magg.enabled */}}
+            {{- toYaml $root.Values.magg.resources | nindent 12 }}
+        {{- end }}
       volumes:
-        {{- if .Values.unisearcher.data.persistent.enabled }}
+        {{- if $unisearcher.data.persistent.enabled }}
         - name: unisearcher-data
           ephemeral:
             volumeClaimTemplate:
               spec:
                 accessModes: [ "ReadWriteOnce" ]
-                storageClassName: {{ .Values.unisearcher.data.storageClassName | quote }}
+                storageClassName: {{ $unisearcher.data.storageClassName | quote }}
                 volumeMode: Filesystem
                 resources:
-                  {{- .Values.unisearcher.data.resources | toYaml | nindent 18 }}
-        {{ else }}
+                  {{- $unisearcher.data.resources | toYaml | nindent 18 }}
+        {{- else }}
         - name: unisearcher-data
           emptyDir:
-            sizeLimit: {{ .Values.unisearcher.data.resources.requests.storage }}
-        {{ end }}{{- /* .Values.unisearcher.data.persistent.enabled */}}
+            sizeLimit: {{ $unisearcher.data.resources.requests.storage }}
+        {{- end }}
         - name: unisearcher-sentry
           emptyDir:
-            sizeLimit: {{ .Values.sentry.storageSize }}
+            sizeLimit: {{ $root.Values.sentry.storageSize }}
         - name: unisearcher-config
           configMap:
-            name: {{ include "search-api-v8.fullname" . }}
-      {{- with .Values.unisearcher.nodeSelector }}
+            name: {{ include "search-api-v8.fullname" $root }}
+      {{- with $unisearcher.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
-      {{- end }}{{- /* .Values.unisearcher.nodeSelector */}}
-      {{- with .Values.unisearcher.affinity }}
+      {{- end }}
+      {{- with $unisearcher.affinity }}
       affinity:
         {{- toYaml . | nindent 8 }}
-      {{- end }}{{- /* .Values.unisearcher.affinity */}}
-      {{- with .Values.unisearcher.tolerations }}
+      {{- end }}
+      {{- with $unisearcher.tolerations }}
       tolerations:
         {{- toYaml . | nindent 8 }}
-      {{- end }}{{- /* .Values.unisearcher.tolerations */}}
+      {{- end }}
   strategy:
-  {{- .Values.unisearcher.strategy | toYaml | nindent 4 }}
-{{- end }}{{- /* .Values.unisearcher.enabled */}}
+  {{- $unisearcher.strategy | toYaml | nindent 4 }}
+{{- end }}

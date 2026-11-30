@@ -115,3 +115,108 @@ Manifest name
 {{- define "search-api-v8.manifestCode" -}}
 {{- base .Values.dgctlStorage.manifest | trimSuffix ".json" }}
 {{- end }}
+
+{{/*
+unisearcher pool fullname
+*/}}
+{{- define "search-api-v8.unisearcher.poolFullname" -}}
+{{- $root := .root -}}
+{{- $pool := .pool -}}
+{{- if $pool.id -}}
+{{- printf "%s-unisearcher-%s" (include "search-api-v8.fullname" $root) $pool.id | trunc 63 | trimSuffix "-" -}}
+{{- else -}}
+{{- printf "%s-unisearcher" (include "search-api-v8.fullname" $root) | trunc 63 | trimSuffix "-" -}}
+{{- end -}}
+{{- end }}
+
+{{/* Exclude unisearcher-only keys from checksums of the other components */}}
+{{- define "search-api-v8.commonConfigChecksum" -}}
+{{- $data := (include (print .Template.BasePath "/common/configmap.yaml") . | fromYaml).data -}}
+{{- range $key, $_ := fromYaml (include "search-api-v8.unisearcher.configData" .) -}}
+  {{- $_ := unset $data $key -}}
+{{- end -}}
+{{- $data | toYaml | sha256sum -}}
+{{- end }}
+
+{{/* ConfigMap key for pool-specific settings; preserve legacy keys. */}}
+{{- define "search-api-v8.unisearcher.configKey" -}}
+{{- if .pool.id -}}
+{{- printf "%s-%s.yaml" .name .pool.id -}}
+{{- else -}}
+{{- printf "%s.yaml" .name -}}
+{{- end -}}
+{{- end }}
+
+{{/*
+unisearcher pool selector labels
+*/}}
+{{- define "search-api-v8.unisearcher.poolSelectorLabels" -}}
+{{- $root := .root -}}
+{{- $pool := .pool -}}
+{{ include "search-api-v8.selectorLabels" $root }}
+search/part: unisearcher
+{{- if $pool.id }}
+search/unisearcher-pool: {{ $pool.id | quote }}
+{{- end }}
+{{- end }}
+
+{{/*
+unisearcher pool common labels
+*/}}
+{{- define "search-api-v8.unisearcher.poolLabels" -}}
+{{- $root := .root -}}
+{{- $pool := .pool -}}
+{{ include "search-api-v8.labels" $root }}
+search/part: unisearcher
+{{- if $pool.id }}
+search/unisearcher-pool: {{ $pool.id | quote }}
+{{- end }}
+{{- end }}
+
+{{/*
+Build unisearcher instances
+*/}}
+{{- define "search-api-v8.unisearcher.instances" -}}
+{{- $instances := dict -}}
+{{- if .Values.unisearcherPools.enabled -}}
+  {{- if eq (.Values.unisearcherPools.defaultPoolId | toString) "" -}}
+    {{- fail "unisearcherPools.defaultPoolId must not be empty when unisearcherPools.enabled=true" -}}
+  {{- end -}}
+  {{- if eq (len .Values.unisearcherPools.pools) 0 -}}
+    {{- fail "unisearcherPools.pools must not be empty when unisearcherPools.enabled=true" -}}
+  {{- end -}}
+  {{- if not (hasKey .Values.unisearcherPools.pools .Values.unisearcherPools.defaultPoolId) -}}
+    {{- fail (printf "unisearcherPools.defaultPoolId '%s' must reference an existing pool" .Values.unisearcherPools.defaultPoolId) -}}
+  {{- end -}}
+  {{- $projectKeys := dict -}}
+  {{- range $poolId, $overrides := .Values.unisearcherPools.pools -}}
+    {{- if not (regexMatch "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$" $poolId) -}}
+      {{- fail (printf "unisearcherPools.pools key '%s' must be dns-safe (lowercase alnum and '-')" $poolId) -}}
+    {{- end -}}
+    {{- if or (not (hasKey $overrides "maxUniSearcherTasks")) (le (int $overrides.maxUniSearcherTasks) 0) -}}
+      {{- fail (printf "unisearcherPools.pools[%s].maxUniSearcherTasks must be > 0" $poolId) -}}
+    {{- end -}}
+    {{- if and (ne $poolId $.Values.unisearcherPools.defaultPoolId) (or (not (hasKey $overrides "indexes")) (eq (len $overrides.indexes) 0)) -}}
+      {{- fail (printf "non-default unisearcherPools.pools[%s].indexes must not be empty" $poolId) -}}
+    {{- end -}}
+    {{- range $projectKey := (default (list) $overrides.indexes) -}}
+      {{- if not (kindIs "string" $projectKey) -}}
+        {{- fail (printf "unisearcherPools.pools[%s].indexes[] must be a project key string" $poolId) -}}
+      {{- end -}}
+      {{- if eq (trim $projectKey) "" -}}
+        {{- fail (printf "unisearcherPools.pools[%s].indexes[] must not be empty" $poolId) -}}
+      {{- end -}}
+      {{- if hasKey $projectKeys $projectKey -}}
+        {{- fail (printf "unisearcherPools has duplicate project key '%s'" $projectKey) -}}
+      {{- end -}}
+      {{- $_ := set $projectKeys $projectKey true -}}
+    {{- end -}}
+    {{- $instance := mergeOverwrite (deepCopy $.Values.unisearcher) (deepCopy $overrides) -}}
+    {{- $_ := set $instance "id" $poolId -}}
+    {{- $_ := set $instances $poolId $instance -}}
+  {{- end -}}
+{{- else if .Values.unisearcher.enabled -}}
+  {{- $_ := set $instances "legacy" (deepCopy .Values.unisearcher) -}}
+{{- end -}}
+{{- $instances | toYaml -}}
+{{- end }}
