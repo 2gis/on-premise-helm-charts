@@ -18,6 +18,15 @@ spec:
   podSelector:
     matchLabels:
      {{- include "generic-chart.selectorLabels" $ctx | nindent 6 }}
+  {{- if or (.ingress).enabled (.egress).enabled }}
+  policyTypes:
+    {{- if (.ingress).enabled }}
+    - Ingress
+    {{- end }}
+    {{- if (.egress).enabled }}
+    - Egress
+    {{- end }}
+  {{- end }}
   {{- if (.ingress).enabled }}
   ingress:
     - ports:

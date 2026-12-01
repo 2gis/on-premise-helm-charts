@@ -245,14 +245,14 @@ Chart is tested using [pipeline](https://gitlab.2gis.ru/traffic/cicd-pipelines/-
 
 ### Network Policy configuration
 
-| Name                                               | Description                                                                                                                                                                                           | Value   |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `networkPolicy.ingress.enabled`                    | Add ingress allow rules for authorized clients. When false, the rendered policy has no ingress allow rules.                                                                                           | `false` |
-| `networkPolicy.ingress.ports`                      | NetworkPolicy ingress port maps (`port`, optional `protocol` and `endPort`). Use Pod port names or numbers. If absent or empty, falls back to `service.port`.                                         | `[]`    |
-| `networkPolicy.ingress.explicitNamespacesSelector` | Namespace selector combined with the default `<fullname>-client` Pod selector. If empty, clients must be in the release namespace.                                                                    | `{}`    |
-| `networkPolicy.ingress.additionalRules`            | Additional peers in the ingress `from` list (`podSelector`, `namespaceSelector`, or `ipBlock`). All peers can access the configured ingress ports. Selecting hostNetwork Pods depends on CNI support. | `[]`    |
-| `networkPolicy.egress.enabled`                     | Restrict outgoing traffic. An empty config denies all outgoing traffic, including DNS. Ingress isolation also applies because the template omits policyTypes.                                         | `false` |
-| `networkPolicy.egress.config`                      | Complete NetworkPolicy egress rules.                                                                                                                                                                  | `[]`    |
+| Name                                               | Description                                                                                                                                                                                             | Value   |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `networkPolicy.ingress.enabled`                    | Restrict incoming traffic to the configured ports from authorized clients (adds the Ingress policy type). When false, incoming traffic is not restricted.                                               | `false` |
+| `networkPolicy.ingress.ports`                      | NetworkPolicy ingress port maps (`port`, optional `protocol` and `endPort`). Use Pod port names or numbers. If absent or empty, falls back to `service.port`.                                           | `[]`    |
+| `networkPolicy.ingress.explicitNamespacesSelector` | Namespace selector combined with the default `<fullname>-client` Pod selector. If empty, clients must be in the release namespace.                                                                      | `{}`    |
+| `networkPolicy.ingress.additionalRules`            | Additional peers in the ingress `from` list (`podSelector`, `namespaceSelector`, or `ipBlock`). All peers can access the configured ingress ports. Selecting hostNetwork Pods depends on CNI support.   | `[]`    |
+| `networkPolicy.egress.enabled`                     | Restrict outgoing traffic (adds the Egress policy type). An empty config denies all outgoing traffic, including DNS. Does not affect incoming traffic unless networkPolicy.ingress.enabled is also set. | `false` |
+| `networkPolicy.egress.config`                      | Complete NetworkPolicy egress rules.                                                                                                                                                                    | `[]`    |
 
 ### [HTTPRoute](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/) configuration
 

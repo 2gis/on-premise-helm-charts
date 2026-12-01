@@ -244,11 +244,11 @@ job:
 
 # @section Network Policy configuration
 
-# @param networkPolicy.ingress.enabled Add ingress allow rules for authorized clients. When false, the rendered policy has no ingress allow rules.
+# @param networkPolicy.ingress.enabled Restrict incoming traffic to the configured ports from authorized clients (adds the Ingress policy type). When false, incoming traffic is not restricted.
 # @param networkPolicy.ingress.ports NetworkPolicy ingress port maps (`port`, optional `protocol` and `endPort`). Use Pod port names or numbers. If absent or empty, falls back to `service.port`.
 # @param networkPolicy.ingress.explicitNamespacesSelector Namespace selector combined with the default `<fullname>-client` Pod selector. If empty, clients must be in the release namespace.
 # @param networkPolicy.ingress.additionalRules Additional peers in the ingress `from` list (`podSelector`, `namespaceSelector`, or `ipBlock`). All peers can access the configured ingress ports. Selecting hostNetwork Pods depends on CNI support.
-# @param networkPolicy.egress.enabled Restrict outgoing traffic. An empty config denies all outgoing traffic, including DNS. Ingress isolation also applies because the template omits policyTypes.
+# @param networkPolicy.egress.enabled Restrict outgoing traffic (adds the Egress policy type). An empty config denies all outgoing traffic, including DNS. Does not affect incoming traffic unless networkPolicy.ingress.enabled is also set.
 # @param networkPolicy.egress.config Complete NetworkPolicy egress rules.
 
 networkPolicy:
