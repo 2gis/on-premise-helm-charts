@@ -1,5 +1,11 @@
 # 2GIS On-Premise Changelog
 
+## [2026-12-02] Release: Platform:2.62.0
+
+  [CHANGELOG](changelogs/platform/PLATFORM-CHANGELOG.md)
+
+  [INSTALLER CHANGELOG](installer/INSTALLER-CHANGELOG.md#2026-12-02)
+
 ## [2026-12-02] Release: Core:2.14.0
 
   [CHANGELOG](changelogs/core/CORE-CHANGELOG.md)
