@@ -7024,6 +7024,20 @@ entries:
   keys:
   - apiVersion: v2
     appVersion: 1.182.0
+    created: "2026-12-02T11:51:01.903282474Z"
+    description: A Helm chart for Kubernetes to deploy API Keys service
+    digest: 8e3124ee6be2ce83ebe4a8fb98836bfa569240e83e287788adcf6739e17b95ee
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: keys
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/keys-2.14.0/keys-2.14.0.tgz
+    version: 2.14.0
+  - apiVersion: v2
+    appVersion: 1.182.0
     created: "2026-11-18T11:36:01.349647066Z"
     description: A Helm chart for Kubernetes to deploy API Keys service
     digest: a524d117f1a8a8b1ba20c890cc1f4a0792a7c735e9eafb051f41d7a7c9028db8
@@ -8451,6 +8465,20 @@ entries:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/keys-0.1.2/keys-0.1.2.tgz
     version: 0.1.2
   license:
+  - apiVersion: v2
+    appVersion: 3.1.0
+    created: "2026-12-02T11:51:02.158247379Z"
+    description: A Helm chart for Kubernetes to deploy License service
+    digest: 2836a30fd26a96f193da3710964a368efe34ee85e0d21853e481fbcdb9e90f1a
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: license
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/license-2.14.0/license-2.14.0.tgz
+    version: 2.14.0
   - apiVersion: v2
     appVersion: 3.0.0
     created: "2026-11-18T11:36:01.549303329Z"
@@ -25628,6 +25656,20 @@ entries:
     version: 2.44.0
   - apiVersion: v2
     appVersion: 1.51.0
+    created: "2026-12-02T11:51:02.515694229Z"
+    description: A Helm chart for Kubernetes to deploy Platform
+    digest: 06b4fbc982c5ea54d6959bbabf6e10a70fb3497be7466badecfb4fe964857a5e
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: platform
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/platform-2.14.0/platform-2.14.0.tgz
+    version: 2.14.0
+  - apiVersion: v2
+    appVersion: 1.51.0
     created: "2026-11-18T11:36:01.759817729Z"
     description: A Helm chart for Kubernetes to deploy Platform
     digest: 2fe324bd083c05782efaa54707a9ac2c49b50e218fde7a6eac70b098dbad92ca
@@ -26215,6 +26257,30 @@ entries:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/platform-1.9.1/platform-1.9.1.tgz
     version: 1.9.1
   platform-id:
+  - apiVersion: v2
+    appVersion: 1.5.0
+    created: "2026-12-02T11:51:02.756174677Z"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: oci://registry-1.docker.io/bitnamicharts
+      version: 16.x.x
+    - name: common
+      repository: oci://registry-1.docker.io/bitnamicharts
+      tags:
+      - bitnami-common
+      version: 2.x.x
+    description: A Helm chart for Kubernetes to deploy Platform-ID
+    digest: b5b5534a3e7a7386e5a2dd967750eb2aa4cb9110333f810fa37390a765085c29
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: platform-id
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/platform-id-2.14.0/platform-id-2.14.0.tgz
+    version: 2.14.0
   - apiVersion: v2
     appVersion: 1.5.0
     created: "2026-11-18T11:36:01.968701511Z"
@@ -31923,6 +31989,20 @@ entries:
     version: 2.44.0
   - apiVersion: v2
     appVersion: 0.50.1
+    created: "2026-12-02T11:51:02.966092015Z"
+    description: A Helm chart for Kubernetes to deploy API Styles service
+    digest: febd80ecb68ac824be8c2033acb798f3f32d7b98ded841ad7b509042dfac1632
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: styles-api
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/styles-api-2.14.0/styles-api-2.14.0.tgz
+    version: 2.14.0
+  - apiVersion: v2
+    appVersion: 0.50.1
     created: "2026-11-18T11:36:02.198763603Z"
     description: A Helm chart for Kubernetes to deploy API Styles service
     digest: 149e0c5db6f465a46877a49bf528573a6f79411b68f386f0a1d8946f273b6ef2
@@ -36264,6 +36344,20 @@ entries:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/update-manager-2.59.0/update-manager-2.59.0.tgz
     version: 2.59.0
   - apiVersion: v2
+    appVersion: 3.10.1
+    created: "2026-12-02T11:51:03.218057952Z"
+    description: A Helm chart for Kubernetes to deploy Update Manager
+    digest: 2591e9890e80658828f851239007538f9129d0f2efc49170a79b7c738fda91fe
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: update-manager
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/update-manager-2.14.0/update-manager-2.14.0.tgz
+    version: 2.14.0
+  - apiVersion: v2
     appVersion: 3.7.0
     created: "2026-11-18T11:36:02.385332261Z"
     description: A Helm chart for Kubernetes to deploy Update Manager
@@ -36320,4 +36414,4 @@ entries:
     urls:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/zookeeper-1.5.2/zookeeper-1.5.2.tgz
     version: 1.5.2
-generated: "2026-11-18T11:36:02.388218209Z"
+generated: "2026-12-02T11:51:03.22070658Z"
