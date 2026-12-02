@@ -392,7 +392,7 @@ importer:
     enabled: false
     accessModes:
     - ReadWriteOnce
-    storageClass: topolvm-ext4
+    storageClass: ''
     size: 50Gi
 
   # @param importer.emptyDir.enabled If [Persistent Volumes](https://kubernetes.io/docs/concepts/storage/volumes/#emptydir) is enabled for the service
