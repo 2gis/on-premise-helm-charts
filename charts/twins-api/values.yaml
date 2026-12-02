@@ -267,7 +267,7 @@ importer:
     enabled: false
     accessModes:
     - ReadWriteOnce
-    storageClass: topolvm-ext4
+    storageClass: ''
     size: 50Gi
 
   # @section importer.resources **Kubernetes [resource management](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) settings**

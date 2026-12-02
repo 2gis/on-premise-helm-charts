@@ -1,3 +1,49 @@
+## [2.62.0] (2026-12-02)
+#### [Breaking-Changes](PLATFORM-Breaking-Changes.md#2620)
+#### Images
+```
+mapgl-js-api
+	- mapgl:1.80.0
+	+ mapgl:1.82.0
+search-api
+	- nginx-alpine:3.1.20
+	+ nginx-alpine:3.1.35
+	- search-api:7.110.0
+	+ search-api:7.113.0
+search-api-v8
+	- search-api-v8-controller:8.37.0
+	+ search-api-v8-controller:8.40.1
+	- search-api-v8-data-adapter:8.37.0
+	+ search-api-v8-data-adapter:8.40.1
+	- search-api-v8-files-storage:8.37.0
+	+ search-api-v8-files-storage:8.40.1
+	- search-api-v8-head:8.37.0
+	+ search-api-v8-head:8.40.1
+	- search-api-v8-indexer:8.37.0
+	+ search-api-v8-indexer:8.40.1
+	- search-api-v8-ingress-router:8.37.0
+	+ search-api-v8-ingress-router:8.40.1
+	- search-api-v8-segment-detector:8.37.0
+	+ search-api-v8-segment-detector:8.40.1
+	- search-api-v8-syncer:8.37.0
+	+ search-api-v8-syncer:8.40.1
+	- search-api-v8-unisearcher:8.37.0
+	+ search-api-v8-unisearcher:8.40.1
+stat-api
+	- stat-api-migrate:0.2.5
+	+ stat-api-migrate:0.2.7
+	- stat-api:0.2.5
+	+ stat-api:0.2.7
+tiles-api
+	- tiles-api-importer:4.91.6
+	+ tiles-api-importer:4.92.0
+	- tiles-api-proxy:4.91.6
+	+ tiles-api-proxy:4.92.0
+	- tiles-api:4.91.6
+	+ tiles-api:4.92.0
+```
+[Full list of image versions](https://github.com/2gis/on-premise-helm-charts/blob/Platform-2.62.0/changelogs/platform/platform_image_versions.txt)
+
 ## [2.61.0] (2026-11-16)
 
 #### Images

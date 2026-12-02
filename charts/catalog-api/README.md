@@ -243,7 +243,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------- |
 | `importer.persistentVolume.enabled`      | If [Persistent Volumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) is enabled for the service | `false`             |
 | `importer.persistentVolume.accessModes`  | Persistent Volume [Access Mode](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#access-modes)       | `["ReadWriteOnce"]` |
-| `importer.persistentVolume.storageClass` | Kubernetes [Storage Classes](https://kubernetes.io/docs/concepts/storage/storage-classes/)                          | `topolvm-ext4`      |
+| `importer.persistentVolume.storageClass` | Kubernetes [Storage Classes](https://kubernetes.io/docs/concepts/storage/storage-classes/)                          | `""`                |
 | `importer.persistentVolume.size`         | Volume size                                                                                                         | `50Gi`              |
 | `importer.emptyDir.enabled`              | If [Persistent Volumes](https://kubernetes.io/docs/concepts/storage/volumes/#emptydir) is enabled for the service   | `true`              |
 | `importer.emptyDir.medium`               | The medium field controls where emptyDir volumes are stored                                                         | `""`                |

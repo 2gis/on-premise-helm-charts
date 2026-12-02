@@ -126,6 +126,7 @@ service:
 
 # @param ingress.enabled If Ingress is enabled for the service.
 # @param ingress.className Name of the Ingress controller class.
+# @param ingress.networkPolicyPeer [object] Controller peer appended when both Ingress and ingress NetworkPolicy are enabled. Defaults to ingress-nginx controller Pods in the release namespace. For a controller in another namespace, set namespaceSelector and podSelector in this same peer; both must match. Selecting hostNetwork Pods depends on CNI support. Must not be empty when both flags are enabled.
 # @param ingress.hosts[0].host Hostname for the Ingress service.
 # @param ingress.hosts[0].paths[0].path Path of the host for the Ingress service.
 # @param ingress.hosts[0].paths[0].pathType Type of the path for the Ingress service.
@@ -134,6 +135,11 @@ service:
 ingress:
   enabled: false
   className: nginx
+  networkPolicyPeer:
+    podSelector:
+      matchLabels:
+        app.kubernetes.io/name: ingress-nginx
+        app.kubernetes.io/component: controller
   hosts:
   - host: raster-js-api.example.com
     paths:
@@ -218,6 +224,24 @@ pdb:
   enabled: false
   minAvailable: ''
   maxUnavailable: 1
+
+
+# @section Kubernetes [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) settings
+
+# @param networkPolicy.ingress.enabled Restrict incoming traffic to Service target ports. Allows client Pods labeled `<fullname>-client: "true"` and configured additional peers. No policy is created when both directions are disabled.
+# @param networkPolicy.ingress.explicitNamespacesSelector Namespace selector combined with the default client Pod selector. If empty, only clients in the release namespace are allowed.
+# @param networkPolicy.ingress.additionalRules Additional peers allowed to access the policy ports. These are entries in `from`, not complete ingress rules. User peers are preserved; ingress.networkPolicyPeer is appended only when both Ingress and ingress NetworkPolicy are enabled, unless already present.
+# @param networkPolicy.egress.enabled Restrict outgoing traffic using `networkPolicy.egress.config`. An empty list denies all outgoing traffic, including DNS. With only egress enabled, this policy does not restrict incoming traffic.
+# @param networkPolicy.egress.config Complete NetworkPolicy egress rules. Include DNS and any required destinations when egress restrictions are enabled.
+
+networkPolicy:
+  ingress:
+    enabled: false
+    explicitNamespacesSelector: {}
+    additionalRules: []
+  egress:
+    enabled: false
+    config: []
 
 
 # @section customCAs **Custom Certificate Authority**
