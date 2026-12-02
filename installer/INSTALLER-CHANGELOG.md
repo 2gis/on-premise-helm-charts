@@ -5,12 +5,13 @@
 | Component    | Version |
 | ------------ | ------- |
 | core         | 2.14.0  |
-| api-platform | 2.61.0  |
+| api-platform | 2.62.0  |
 | pro          | 2.6.1   |
 | citylens     | 2.3.0   |
 
 #### Changes
 - Bumped supported core version to 2.14.0
+- Bumped supported api-platform version to 2.62.0
 
 ## [2026-11-18]
 
