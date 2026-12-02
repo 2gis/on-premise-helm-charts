@@ -1,26 +1,31 @@
-{{- if .Values.unisearcher.hpa.enabled }}
+{{- $root := . -}}
+{{- range $poolId, $unisearcher := fromYaml (include "search-api-v8.unisearcher.instances" .) }}
+{{- $pool := $unisearcher }}
+{{- if $unisearcher.hpa.enabled }}
+---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ include "search-api-v8.fullname" . }}-unisearcher
+  name: {{ include "search-api-v8.unisearcher.poolFullname" (dict "root" $root "pool" $pool) }}
   labels:
-    {{- include "search-api-v8.labels" . | nindent 4 }}
+    {{- include "search-api-v8.unisearcher.poolLabels" (dict "root" $root "pool" $pool) | nindent 4 }}
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ include "search-api-v8.fullname" . }}-unisearcher
-  minReplicas: {{ .Values.unisearcher.hpa.minReplicas }}
-  maxReplicas: {{ .Values.unisearcher.hpa.maxReplicas }}
+    name: {{ include "search-api-v8.unisearcher.poolFullname" (dict "root" $root "pool" $pool) }}
+  minReplicas: {{ $unisearcher.hpa.minReplicas }}
+  maxReplicas: {{ $unisearcher.hpa.maxReplicas }}
   metrics:
     - type: Resource
       resource:
         name: cpu
         target:
           type: AverageValue
-          averageValue: {{ .Values.unisearcher.hpa.averageCPUValue }}
-  {{- if .Values.unisearcher.hpa.behavior }}
+          averageValue: {{ $unisearcher.hpa.averageCPUValue }}
+  {{- if $unisearcher.hpa.behavior }}
   behavior:
-    {{- .Values.unisearcher.hpa.behavior | toYaml | nindent 4 }}
-  {{- end }}{{- /* .Values.unisearcher.hpa.behavior */}}
-{{- end }}{{- /* .Values.unisearcher.hpa.enabled */}}
+    {{- $unisearcher.hpa.behavior | toYaml | nindent 4 }}
+  {{- end }}
+{{- end }}
+{{- end }}

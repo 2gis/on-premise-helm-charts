@@ -18,7 +18,7 @@ data:
           admin_layer: {}
     static_resources:
       listeners:
-        - name: workers_listener
+        - name: unisearchers_listener
           address:
             socket_address:
               protocol: TCP
@@ -57,6 +57,27 @@ data:
                         - name: local_service
                           domains: [ "*" ]
                           routes:
+                          {{- if .Values.unisearcherPools.enabled }}
+                          {{- range $poolId, $_ := .Values.unisearcherPools.pools }}
+                            - match:
+                                prefix: "/unisearch.proto.UniSearcher/"
+                                headers:
+                                  - name: x-unisearcher-pool
+                                    exact_match: "{{ $poolId }}"
+                              route:
+                                cluster: unisearchers_{{ $poolId }}
+                                auto_host_rewrite: true
+                                retry_policy:
+                                  retry_on: "connect-failure,refused-stream,reset,unavailable,resource-exhausted,cancelled,internal"
+                                  num_retries: {{ $.Values.head.head.unisearcherRetryAttempts }}
+                            {{- if (and (index $.Values.head.envoy.faultInjection.clients "unisearcher") ($.Values.head.envoy.faultInjection.enabled)) }}
+                              typed_per_filter_config:
+                                envoy.filters.http.fault:
+                                  "@type": type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault
+                                  {{- toYaml $.Values.head.envoy.faultInjection.clients.unisearcher | nindent 34 }}
+                            {{- end }}
+                          {{- end }}
+                          {{- else }}
                             - match:
                                 prefix: "/unisearch.proto.UniSearcher/"
                               route:
@@ -71,6 +92,7 @@ data:
                                   "@type": type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault
                                   {{- toYaml .Values.head.envoy.faultInjection.clients.unisearcher | nindent 34 }}
                             {{- end }}
+                          {{- end }}
                             - match:
                                 prefix: "/querytransformer.QueryTransformer/"
                               route:
@@ -139,6 +161,17 @@ data:
                                   "@type": type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault
                                   {{- toYaml .Values.head.envoy.faultInjection.clients.autocompleteChips | nindent 34 }}
                             {{- end }}{{- /* .Values.head.envoy.faultInjection.clients "autocompleteChips" */}}
+                            - match:
+                                prefix: "/ai_product_suggestor.ProductSuggestor/"
+                              route:
+                                cluster: ai_product_suggestor
+                                auto_host_rewrite: true
+                            {{- if (and (index .Values.head.envoy.faultInjection.clients "aiProductSuggestor") (.Values.head.envoy.faultInjection.enabled)) }}
+                              typed_per_filter_config:
+                                envoy.filters.http.fault:
+                                  "@type": type.googleapis.com/envoy.extensions.filters.http.fault.v3.HTTPFault
+                                  {{- toYaml .Values.head.envoy.faultInjection.clients.aiProductSuggestor | nindent 34 }}
+                            {{- end }}{{- /* .Values.head.envoy.faultInjection.clients "aiProductSuggestor" */}}
                       {{- end -}}{{- /* .Values.onpremise */}}
                     http_filters:
                     {{- if .Values.head.envoy.faultInjection.enabled }}
@@ -186,7 +219,9 @@ data:
                           "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
       {{- end }}{{- /* Values.configDistributor.enabled */}}
       {{- end }}{{- /* not .Values.onpremise */}}
+      {{- $unisearcherInstances := fromYaml (include "search-api-v8.unisearcher.instances" .) }}
       clusters:
+      {{- if not .Values.unisearcherPools.enabled }}
         - name: unisearchers
           connect_timeout: 1s
           type: STRICT_DNS
@@ -206,6 +241,32 @@ data:
                         socket_address:
                           port_value: {{ .Values.unisearcher.ports.grpc }}
                           address: {{ include "search-api-v8.fullname" . }}-unisearcher
+      {{- end }}
+      {{- if .Values.unisearcherPools.enabled }}
+      {{- range $poolId, $poolValues := .Values.unisearcherPools.pools }}
+      {{- $poolUniSearcher := index $unisearcherInstances $poolId }}
+      {{- $pool := $poolUniSearcher }}
+        - name: unisearchers_{{ $poolId }}
+          connect_timeout: 1s
+          type: STRICT_DNS
+          dns_lookup_family: V4_ONLY
+          dns_refresh_rate: 1s
+          lb_policy: {{ $.Values.head.envoy.policy }}
+          http2_protocol_options:
+            connection_keepalive:
+              interval: 15s
+              timeout: 5s
+          load_assignment:
+            cluster_name: unisearchers_{{ $poolId }}
+            endpoints:
+              - lb_endpoints:
+                  - endpoint:
+                      address:
+                        socket_address:
+                          port_value: {{ $poolUniSearcher.ports.grpc }}
+                          address: {{ include "search-api-v8.unisearcher.poolFullname" (dict "root" $ "pool" $pool) }}
+      {{- end }}
+      {{- end }}
       {{- if .Values.segmentDetector.enabled }}
         - name: segmentdetector
           connect_timeout: 1s
@@ -319,6 +380,29 @@ data:
               "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
               sni: {{ .Values.head.autocompleteChips.endpoint.address }}
         {{- end }}{{- /* .Values.head.autocompleteChips.endpoint.ssl */}}
+        - name: ai_product_suggestor
+          connect_timeout: 1s
+          type: STRICT_DNS
+          dns_lookup_family: V4_ONLY
+          dns_refresh_rate: 1s
+          lb_policy: {{ .Values.head.envoy.policy }}
+          http2_protocol_options: { }
+          load_assignment:
+            cluster_name: ai_product_suggestor
+            endpoints:
+              - lb_endpoints:
+                  - endpoint:
+                      address:
+                        socket_address:
+                          port_value: {{ .Values.head.aiProductSuggestor.endpoint.port }}
+                          address: "{{ .Values.head.aiProductSuggestor.endpoint.address }}"
+        {{- if .Values.head.aiProductSuggestor.endpoint.ssl }}
+          transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+              sni: {{ .Values.head.aiProductSuggestor.endpoint.address }}
+        {{- end }}{{- /* .Values.head.aiProductSuggestor.endpoint.ssl */}}
         - name: recsys_ranker
           connect_timeout: 1s
           type: STRICT_DNS
@@ -385,7 +469,6 @@ data:
     logger-format: {{ .Values.head.head.logFormat }}
     data-update-frequency-sec: 60
     big-search-mode-update-frequency-sec: 30
-    ignore-subtask-error: {{ .Values.head.head.ignoreSubtaskError }}
     search-default-timeout-ms: 5000
     unisearcher-url: '127.0.0.1:{{ .Values.head.envoy.ports.grpc }}'
     unisearcher-queries-count: {{ .Values.head.head.unisearcherQueriesCount }}
@@ -400,6 +483,13 @@ data:
     segment-detector-enabled: {{ .Values.segmentDetector.enabled }}
     segment-detector-service-url: '127.0.0.1:{{ .Values.head.envoy.ports.grpc }}'
     segment-detector-client-timeout-ms: {{ .Values.head.head.segmentDetectorClientTimeoutMs }}
+    unisearcher-pools-assignment:
+{{- if .Values.unisearcherPools.enabled }}
+{{ include "search-api-v8.unisearcher.headAssignment" . | nindent 6 }}
+{{- else }}
+      default_pool_id: ""
+      pools: []
+{{- end }}
   {{ if .Values.onpremise }}
     search-exclude-segments: []
     search-query-transformer-enabled: false
@@ -432,6 +522,11 @@ data:
     autocomplete-chips-url: '127.0.0.1:1234'
     autocomplete-chips-grpc-client-factory-name: 'grpc-client-factory'
     autocomplete-chips-searchers: []
+    ai-product-suggestor-enabled: false
+    ai-product-suggestor-url: '127.0.0.1:1234'
+    ai-product-suggestor-timeout-ms: 2
+    ai-product-suggestor-grpc-client-factory-name: 'grpc-client-factory'
+    ai-product-suggestor-searchers: []
   {{- else }}
     search-exclude-segments:
       {{- toYaml .Values.head.head.bigSearchExcludeSegments | nindent 6 }}
@@ -463,6 +558,13 @@ data:
     autocomplete-chips-searchers:
       {{- toYaml .Values.head.autocompleteChips.searchers | nindent 6 }}
 
+    ai-product-suggestor-enabled: {{ .Values.head.aiProductSuggestor.enabled }}
+    ai-product-suggestor-url: '127.0.0.1:{{ .Values.head.envoy.ports.grpc }}'
+    ai-product-suggestor-timeout-ms: {{ .Values.head.aiProductSuggestor.timeoutMs }}
+    ai-product-suggestor-grpc-client-factory-name: 'grpc-client-factory'
+    ai-product-suggestor-searchers:
+      {{- toYaml .Values.head.aiProductSuggestor.searchers | nindent 6 }}
+
     search-query-transformer-searchers:
       {{- toYaml .Values.head.queryTransformer.searchersList | nindent 6 }}
     search-query-transformer-url: '127.0.0.1:{{ .Values.head.envoy.ports.grpc }}'
@@ -481,33 +583,6 @@ data:
     {{- end -}}{{- /* .Values.onpremise */}}
 
     graceful-shutdown-interval: {{ .Values.head.head.gracefulShutdownInterval }}
-
-  unisearcher_vars.yaml: |
-    server-grpc-port: {{ .Values.unisearcher.ports.grpc }}
-    unisearcher-grpc-threads: 2
-    server-port: {{ .Values.unisearcher.ports.http }}
-    monitor-port: {{ .Values.unisearcher.ports.monitor }}
-    unisearcher-main-threads: {{ .Values.unisearcher.unisearcherMainThreads }}
-    unisearcher-fb-threads: {{ .Values.unisearcher.unisearcherFbThreads }}
-    unisearcher-fs-threads: 2
-    unisearcher-bg-threads: 1
-    unisearcher-mon-threads: 1
-    logger-level: {{ .Values.unisearcher.logLevel }}
-    logger-format: {{ .Values.unisearcher.logFormat }}
-    data-update-frequency-sec: {{ .Values.unisearcher.dataUpdateFrequencySec }}
-    sentry-dsn: {{ .Values.sentry.unisearcherDsn | quote }}
-    {{- include "search-api-v8.sentry.vars.common" . | nindent 4 }}
-  {{- if .Values.onpremise }}
-    rtw-lifetime-sec: 0
-    dynamic-config-url: '127.0.0.1:1234'
-    dynamic-config-enabled: false
-  {{- else }}
-    rtw-lifetime-sec: {{ .Values.unisearcher.rtw.lifeTime }}
-    dynamic-config-url: 'http://{{ include "search-api-v8.fullname" . }}-config-distributor.search.svc.cluster.local:{{ .Values.service.configDistributor.port }}'
-    dynamic-config-enabled: {{ .Values.configDistributor.enabled }}
-  {{- end }}{{- /* .Values.onpremise */}}
-    queue-limit: {{ .Values.unisearcher.queueLimit }}
-    graceful-shutdown-interval: {{ .Values.unisearcher.gracefulShutdownInterval }}
 
   syncer-head.yaml: |
     server:
@@ -558,48 +633,6 @@ data:
       poll_interval:
         min: 30
         max: 120
-  syncer-worker.yaml: |
-    server:
-      address: ":{{ .Values.syncer.ports.http }}"
-    app:
-      log_level: {{ .Values.syncer.loglevel }}
-    {{- if empty .Values.indexerServices.externalControllerUrl }}
-      controller_host: "{{ include "search-api-v8.fullname" . }}-controller:{{ .Values.service.filesStorage.port }}"
-    {{- else }}
-      controller_host: "{{ .Values.indexerServices.externalControllerUrl }}"
-    {{- end }}{{- /* empty .Values.indexerServices.externalControllerUrl */}}
-    {{- if empty .Values.indexerServices.externalFilesStorageUrl }}
-      fstorage_host: "{{ include "search-api-v8.fullname" . }}-files-storage:{{ .Values.service.filesStorage.port }}"
-      ignore_version: false
-    {{- else }}
-      fstorage_host: "{{ .Values.indexerServices.externalFilesStorageUrl }}"
-      ignore_version: true
-    {{- end }}{{- /* empty .Values.indexerServices.externalFilesStorageUrl */}}
-      indices:
-        enable: true
-        include_project_key_regexp: '{{ .Values.unisearcher.syncer.includeProjectKeyRegexp }}'
-        exclude_project_key_regexp: '{{ .Values.unisearcher.syncer.excludeProjectKeyRegexp }}'
-        dst: /data/indexes
-        dst_data: /data/indexes_data
-      rtw:
-      {{- if not .Values.onpremise }}
-        enable: true
-        dst: /data/rtw
-        download_url: {{ .Values.syncer.endpoints.rtw | quote }}
-      {{ else }}
-        enable: false
-      {{- end }}{{- /* not .Values.onpremise */}}
-      ads:
-        enable: false
-      {{- if not .Values.onpremise }}
-        dst: /data/ads
-        download_url: ""
-        uploaded_url: ""
-      {{- end }}{{- /* not .Values.onpremise */}}
-      poll_interval:
-        min: 10
-        max: 120
-
   syncer-segment-detector.yaml: |
     server:
       address: ":{{ .Values.syncer.ports.http }}"
@@ -974,7 +1007,8 @@ data:
         {{- include "envoy.clusterBackendSimple" (dict "root" $ "clusterName" "segmentdetector" "port" .Values.segmentDetector.ports.grpc "addressSuffix" "segment-detector") | nindent 8 }}
       {{- if and .Values.debugMode (not .Values.onpremise) }}
         {{- include "envoy.clusterBackendSimple" (dict "root" $ "clusterName" "self-ingress-router" "port" .Values.ingressRouter.debugRouting.ingressRouter.port "addressSuffix" "ingress-router") | nindent 8 }}
-        {{- include "envoy.clusterBackendSimple" (dict "root" $ "clusterName" "unisearchers" "port" .Values.ingressRouter.debugRouting.unisearcher.port "addressSuffix" "unisearcher") | nindent 8 }}
+        {{- $debugUnisearcherAddressSuffix := ternary (printf "unisearcher-%s" .Values.unisearcherPools.defaultPoolId) "unisearcher" .Values.unisearcherPools.enabled }}
+        {{- include "envoy.clusterBackendSimple" (dict "root" $ "clusterName" "unisearchers" "port" .Values.ingressRouter.debugRouting.unisearcher.port "addressSuffix" $debugUnisearcherAddressSuffix) | nindent 8 }}
       {{- end -}}{{- /* and .Values.debugMode (not .Values.onpremise) */}}
   ingress_router_vars.yaml: |
     server-grpc-port: {{ .Values.ingressRouter.ports.grpc }}
@@ -1082,3 +1116,8 @@ data:
   custom-ca.crt: |-
 {{- .Values.customCAs.bundle | nindent 4 }}
 {{- end }}{{- /* .Values.customCAs.bundle */}}
+
+{{- $unisearcherData := include "search-api-v8.unisearcher.configData" . | fromYaml -}}
+{{- if $unisearcherData }}
+{{ $unisearcherData | toYaml | nindent 2 }}
+{{- end }}

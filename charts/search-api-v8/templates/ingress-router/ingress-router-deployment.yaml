@@ -28,7 +28,7 @@ spec:
       {{- with .Values.ingressRouter.podAnnotations }}
         {{- toYaml . | nindent 8 }}
       {{- end }}{{- /* .Values.ingressRouter.podAnnotations */}}
-        checksum/config: {{ (include (print $.Template.BasePath "/common/configmap.yaml") . | fromYaml).data | toYaml | sha256sum }}
+        checksum/config: {{ include "search-api-v8.commonConfigChecksum" . }}
         checksum/secret: {{ (include (print $.Template.BasePath "/common/secret.yaml") . | fromYaml).data | toYaml | sha256sum }}
         prometheus.io/path: "/metrics"
         prometheus.io/port: {{ .Values.magg.ports.metrics | quote }}
