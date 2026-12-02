@@ -2,7 +2,7 @@ keys
 	keys-backend:1.182.0
 	keys-ui:1.11.2
 license
-	license:3.0.0
+	license:3.1.0
 platform
 	platform-ui:1.51.0
 platform-id
@@ -10,5 +10,5 @@ platform-id
 styles-api
 	styles-api:0.50.1
 update-manager
-	dgctl:3.7.0
-	update-manager:3.7.0
+	dgctl:3.10.1
+	update-manager:3.10.1

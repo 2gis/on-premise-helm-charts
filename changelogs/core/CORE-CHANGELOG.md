@@ -1,3 +1,18 @@
+## [2.14.0] (2026-12-02)
+
+#### Images
+```
+license
+	- license:3.0.0
+	+ license:3.1.0
+update-manager
+	- dgctl:3.7.0
+	+ dgctl:3.10.1
+	- update-manager:3.7.0
+	+ update-manager:3.10.1
+```
+[Full list of image versions](https://github.com/2gis/on-premise-helm-charts/blob/Core-2.14.0/changelogs/core/core_image_versions.txt)
+
 ## [2.13.0] (2026-11-18)
 #### [Breaking-Changes](CORE-Breaking-Changes.md#2130)
 #### Images

@@ -3,8 +3,8 @@ name: license
 type: application
 description: A Helm chart for Kubernetes to deploy License service
 
-version: 2.13.0
-appVersion: 3.0.0
+version: 2.14.0
+appVersion: 3.1.0
 
 maintainers:
 - name: 2gis
