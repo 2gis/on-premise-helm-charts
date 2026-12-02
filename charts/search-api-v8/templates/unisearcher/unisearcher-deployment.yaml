@@ -20,6 +20,11 @@ spec:
   selector:
     matchLabels:
       {{- include "search-api-v8.unisearcher.poolSelectorLabels" (dict "root" $root "pool" $pool) | nindent 6 }}
+      {{- if not $root.Values.unisearcherPools.enabled }}
+      {{- with $unisearcher.matchLabels }}
+      {{- toYaml . | nindent 6 }}
+      {{- end }}
+      {{- end }}
   template:
     metadata:
       annotations:
