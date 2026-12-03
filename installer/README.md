@@ -153,7 +153,7 @@ Elasticsearch, ClickHouse, Cassandra.
    > ```
    > Числовое имя файла пинится в имена схем/кейспейсов/индексов БД - обновляйте осознанно.
    > Резолв центральный: `values/dgctl.yaml.gotmpl` сопоставляет релиз компоненту по имени
-   > (keys, license → core; pro-api, pro-ui → pro; citylens* → citylens; остальное →
+   > (keys, styles → core; pro-api, pro-ui → pro; citylens* → citylens; остальное →
    > api-platform) и подставляет `dgctlStorage.manifest`. Env-values стоят позже auto_values
    > в списке `values:` релиза и перебивают его (helmfile merge: позже в списке = приоритет).
    > ```gotmpl
