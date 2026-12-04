@@ -90,7 +90,7 @@ api:
 
   image:
     repository: 2gis-on-premise/catalog-api
-    tag: 3.684.0
+    tag: 3.699.0
     pullPolicy: IfNotPresent
 
 
@@ -348,7 +348,7 @@ importer:
 
   image:
     repository: 2gis-on-premise/catalog-importer
-    tag: 1.23.0
+    tag: 1.24.0
     pullPolicy: IfNotPresent
 
   # @section importer.postgres **Database settings**
@@ -392,7 +392,7 @@ importer:
     enabled: false
     accessModes:
     - ReadWriteOnce
-    storageClass: topolvm-ext4
+    storageClass: ''
     size: 50Gi
 
   # @param importer.emptyDir.enabled If [Persistent Volumes](https://kubernetes.io/docs/concepts/storage/volumes/#emptydir) is enabled for the service

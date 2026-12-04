@@ -4,8 +4,8 @@
 
 | Component    | Version |
 | ------------ | ------- |
-| core         | 2.11.1  |
-| api-platform | 2.59.0  |
+| core         | 2.14.0  |
+| api-platform | 2.62.0  |
 | pro          | 2.6.1   |
 | citylens     | 2.3.0   |
 
@@ -26,6 +26,87 @@
 - Optional shared layers: `environments/_common.yaml.gotmpl`, `values/{group}/{svc}/_common.yaml.gotmpl`
 - Manifest pinning via `dgctlManifests` in the env file, resolved centrally in `values/dgctl.yaml.gotmpl`
 - navi-back releases carry a `family: navi-back` label (whole-family selector)
+
+## [2026-12-02]
+
+#### Supported versions
+
+| Component    | Version |
+| ------------ | ------- |
+| core         | 2.14.0  |
+| api-platform | 2.62.0  |
+| pro          | 2.6.1   |
+| citylens     | 2.3.0   |
+
+#### Changes
+- Bumped supported core version to 2.14.0
+- Bumped supported api-platform version to 2.62.0
+
+## [2026-11-18]
+
+#### Supported versions
+
+| Component    | Version |
+| ------------ | ------- |
+| core         | 2.13.0  |
+| api-platform | 2.61.0  |
+| pro          | 2.6.1   |
+| citylens     | 2.3.0   |
+
+#### Changes
+- Bumped supported core version to 2.13.0
+
+## [2026-11-16]
+
+#### Supported versions
+
+| Component    | Version |
+| ------------ | ------- |
+| core         | 2.12.0  |
+| api-platform | 2.61.0  |
+| pro          | 2.6.1   |
+| citylens     | 2.3.0   |
+
+#### Changes
+- Bumped supported api-platform version to 2.61.0
+
+## [2026-10-29]
+
+#### Supported versions
+
+| Component    | Version |
+| ------------ | ------- |
+| core         | 2.12.0  |
+| api-platform | 2.60.0  |
+| pro          | 2.6.1   |
+| citylens     | 2.3.0   |
+
+#### Changes
+- Bumped supported api-platform version to 2.60.0
+
+## [2026-10-28]
+
+#### Supported versions
+
+| Component    | Version |
+| ------------ | ------- |
+| core         | 2.12.0  |
+| api-platform | 2.59.0  |
+| pro          | 2.6.1   |
+| citylens     | 2.3.0   |
+
+#### Breaking changes
+- Installer values key `keycloakIngress` renamed to `platformIdIngress` — update environment values that override it (an old override would be silently ignored).
+- Core group extended: `--selector group=core` now installs 6 releases (license, platform-id, keys, platform,
+  styles-api, update-manager) instead of 2 — check selectors, namespaces and resource quotas in automation.
+- Keys admin ingress is no longer deployed (`keysAdminIngress` value removed) — manage keys via Platform Manager.
+
+#### Changes
+- **Keycloak replaced by Platform ID** — details in [Core Breaking-Changes 2.12.0](../changelogs/core/CORE-Breaking-Changes.md#2120).
+- **Mandatory OIDC**: installer defaults ship OIDC enabled for keys (`api.oidc`) and OAuth for Platform Manager
+  (`ui.oauth`) pointing to the platform-id realm `Platform`. For a third-party SSO provider, reconfigure
+  `api.oidc.url` and `ui.oauth.wellknownUrl`/`clientId`/`clientSecret` and disable the platform-id release.
+- Bumped supported core version to 2.12.0
 
 ## [2026-10-12]
 

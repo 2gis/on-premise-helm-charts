@@ -1,0 +1,12 @@
+---
+bases:
+- {{ env "HELMFILE_BASE" | default (printf "%s/installer/helmfile" (env "PWD")) }}/common.yaml.gotmpl
+
+---
+# Дорожка-цепочка: keys стартует после platform-id. keys-api на старте создаёт
+# OIDC-клиент в platform-id (realm Platform) и падает с 503, пока realm не поднялся —
+# поэтому platform-id должен быть готов раньше. Если OIDC у keys отключён (platform-id
+# не используется), дорожку можно свести к одной ссылке на keys.
+helmfiles:
+- path: {{ .Values.basePath }}/services/core/platform-id.yaml.gotmpl
+- path: {{ .Values.basePath }}/services/core/keys.yaml.gotmpl

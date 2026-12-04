@@ -1,19 +1,21 @@
-{{- if .Values.unisearcher.enabled }}
+{{- $root := . -}}
+{{- range $poolId, $unisearcher := fromYaml (include "search-api-v8.unisearcher.instances" .) }}
+{{- $pool := $unisearcher }}
+---
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "search-api-v8.fullname" . }}-unisearcher
+  name: {{ include "search-api-v8.unisearcher.poolFullname" (dict "root" $root "pool" $pool) }}
   labels:
-    {{- include "search-api-v8.labels" . | nindent 4 }}
+    {{- include "search-api-v8.unisearcher.poolLabels" (dict "root" $root "pool" $pool) | nindent 4 }}
 spec:
   type: ClusterIP
   clusterIP: None
   ports:
-    - port: {{ .Values.service.unisearcher.port }}
-      targetPort: {{ .Values.unisearcher.ports.grpc }}
+    - port: {{ $root.Values.service.unisearcher.port }}
+      targetPort: {{ $unisearcher.ports.grpc }}
       protocol: TCP
       name: grpc
   selector:
-    {{- include "search-api-v8.selectorLabels" . | nindent 4 }}
-    search/part: unisearcher
-{{- end }}{{- /* .Values.unisearcher.enabled */}}
+    {{- include "search-api-v8.unisearcher.poolSelectorLabels" (dict "root" $root "pool" $pool) | nindent 4 }}
+{{- end }}

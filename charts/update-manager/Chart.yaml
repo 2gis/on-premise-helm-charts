@@ -3,8 +3,8 @@ name: update-manager
 type: application
 description: A Helm chart for Kubernetes to deploy Update Manager
 
-version: 2.59.0
-appVersion: 3.7.0
+version: 2.14.0
+appVersion: 3.10.1
 
 maintainers:
 - name: 2gis

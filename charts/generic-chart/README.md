@@ -38,6 +38,61 @@ For other templates re-use named definitions as follows:
 
 Below are supported parameters.
 
+Parameter semantics and defaults are documented in the [Values](#values) table
+below, generated from `values.yaml`. The notes here cover usage patterns,
+examples and caveats only and do not repeat the per-parameter descriptions.
+
+### Usage notes
+
+Job helpers accept `(dict "ctx" $ "job" .Values.job)`; CronJob helpers additionally
+accept `"cronJob" .Values.cronJob`.
+
+For component-level settings, pass a context whose `Values` contains that
+component's effective configuration. Library defaults are not automatically
+imported into the caller's root values.
+
+Importing the library does not create a ServiceAccount. A local
+`serviceAccount.name` does not create an account automatically: use an existing
+account or render `generic-chart.serviceaccount.tpl` separately with the same
+effective values.
+
+### Service protocol examples
+
+To expose gRPC explicitly:
+
+```yaml
+service:
+  port: 50051
+  targetPort: grpc
+  name: grpc-api
+  appProtocol: grpc
+```
+
+For multiple ports, supply complete `service.ports` maps:
+
+```yaml
+service:
+  ports:
+    - name: http-api
+      port: 80
+      targetPort: http
+      appProtocol: http
+    - name: grpc-api
+      port: 50051
+      targetPort: grpc
+      appProtocol: grpc
+```
+
+Caveats:
+
+- Changing `service.name` alone does not override the default `appProtocol: http`.
+- For HTTPS/TLS or opaque TCP set the matching `appProtocol`; selecting a TLS
+  application protocol does not terminate TLS.
+- `generic-chart.merge` overrides retain their precedence; lists such as `ports`
+  and `containers` are replaced rather than merged by element name.
+- Adding the dependency alone does not migrate application templates, names,
+  selectors, RBAC or Gateway routes.
+
 ## Test chart
 
 Test chart based on generic-chart is located in resources.
@@ -64,6 +119,7 @@ Chart is tested using [pipeline](https://gitlab.2gis.ru/traffic/cicd-pipelines/-
 | `revisionHistoryLimit`                              | Number of replica sets to keep for deployment rollbacks                                                                                      | `1`              |
 | `strategy`                                          | Deployment [strategy](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy). Undergoes template rendering          | `{}`             |
 | `podAnnotations`                                    | Kubernetes [pod annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/)                                 | `{}`             |
+| `podLabels`                                         | Additional Pod labels. Selector labels take precedence and cannot be overridden.                                                             | `{}`             |
 | `imagePullSecrets`                                  | Kubernetes image pull secrets                                                                                                                | `[]`             |
 | `podSecurityContext.runAsNonRoot`                   | Indicates that the container must run as a non-root user                                                                                     | `true`           |
 | `podSecurityContext.runAsUser`                      | The User ID (UID) to run the entrypoint of the container process                                                                             | `10001`          |
@@ -125,14 +181,19 @@ Chart is tested using [pipeline](https://gitlab.2gis.ru/traffic/cicd-pipelines/-
 
 ### [Service](https://kubernetes.io/docs/concepts/services-networking/service/) settings
 
-| Name                  | Description                                                                                                                                    | Value       |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `service.labels`      | Kubernetes [service labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/). Undergoes template rendering           | `{}`        |
-| `service.annotations` | Kubernetes [service annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/). Undergoes template rendering | `{}`        |
-| `service.type`        | Kubernetes [service type](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types).                 | `ClusterIP` |
-| `service.clusterIP`   | Controls Service cluster IP allocation. Cannot be changed after resource creation.                                                             | `""`        |
-| `service.port`        | Service port.                                                                                                                                  | `80`        |
-| `service.nodePort`    | Node port if type NodePort.                                                                                                                    | `nil`       |
+| Name                  | Description                                                                                                                                                                                         | Value       |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `service.labels`      | Kubernetes [service labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/). Undergoes template rendering                                                                | `{}`        |
+| `service.annotations` | Kubernetes [service annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/). Undergoes template rendering                                                      | `{}`        |
+| `service.type`        | Kubernetes [service type](https://kubernetes.io/docs/concepts/services-networking/service/#publishing-services-service-types).                                                                      | `ClusterIP` |
+| `service.clusterIP`   | Controls Service cluster IP allocation. Cannot be changed after resource creation.                                                                                                                  | `""`        |
+| `service.port`        | Service port.                                                                                                                                                                                       | `80`        |
+| `service.nodePort`    | Node port if type NodePort.                                                                                                                                                                         | `nil`       |
+| `service.name`        | Name of the single Service port, including its protocol prefix.                                                                                                                                     | `http`      |
+| `service.targetPort`  | Named or numeric backend port for the single Service port.                                                                                                                                          | `http`      |
+| `service.protocol`    | Transport protocol for the single Service port: TCP, UDP, SCTP.                                                                                                                                     | `TCP`       |
+| `service.appProtocol` | Application protocol for the single Service port. Set to an empty string to omit it and use the port name for protocol selection.                                                                   | `http`      |
+| `service.ports`       | Complete Service port maps (name, port, targetPort, optional protocol, appProtocol, nodePort). A non-empty list replaces the single-port settings. Setting nodePort requires service.type NodePort. | `[]`        |
 
 ### Kubernetes [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) settings
 
@@ -167,27 +228,31 @@ Chart is tested using [pipeline](https://gitlab.2gis.ru/traffic/cicd-pipelines/-
 
 ### [Job](https://kubernetes.io/docs/concepts/workloads/controllers/job/) settings
 
-| Name                          | Description                                                                                                       | Value |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----- |
-| `job.activeDeadlineSeconds`   | Number of seconds active deadline.                                                                                | `""`  |
-| `job.ttlSecondsAfterFinished` | A time-to-live mechanism to clean up old Jobs that have finished execution.                                       | `""`  |
-| `job.backoffLimit`            | Number of retries before considering a Job as failed.                                                             | `""`  |
-| `job.backoffLimitPerIndex`    | Maximal number of pod failures per index.                                                                         | `""`  |
-| `job.podFailurePolicy`        | Pod failure policy.                                                                                               | `""`  |
-| `job.completions`             | Number of successful pods for completion Job.                                                                     | `""`  |
-| `job.completionMode`          | Completion mode (NonIndexed or Indexed).                                                                          | `""`  |
-| `job.parallelism`             | Number of pods running at any instant.                                                                            | `""`  |
-| `job.restartPolicy`           | Kubernetes pod [restart policy](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy) | `""`  |
+| Name                          | Description                                                                                                                                                        | Value |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| `job.activeDeadlineSeconds`   | Number of seconds active deadline.                                                                                                                                 | `""`  |
+| `job.ttlSecondsAfterFinished` | A time-to-live mechanism to clean up old Jobs that have finished execution.                                                                                        | `""`  |
+| `job.backoffLimit`            | Number of retries before considering a Job as failed.                                                                                                              | `""`  |
+| `job.backoffLimitPerIndex`    | Maximal number of pod failures per index.                                                                                                                          | `""`  |
+| `job.podFailurePolicy`        | Pod failure policy.                                                                                                                                                | `""`  |
+| `job.completions`             | Number of successful pods for completion Job.                                                                                                                      | `""`  |
+| `job.completionMode`          | Completion mode (NonIndexed or Indexed).                                                                                                                           | `""`  |
+| `job.parallelism`             | Number of pods running at any instant.                                                                                                                             | `""`  |
+| `job.restartPolicy`           | Kubernetes pod [restart policy](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy)                                                  | `""`  |
+| `job.podLabels`               | Labels for this Job's Pod. Falls back to root podLabels when empty. Selector labels take precedence.                                                               | `{}`  |
+| `job.podAnnotations`          | Annotations for this Job's Pod. Falls back to root podAnnotations when empty.                                                                                      | `{}`  |
+| `job.serviceAccount`          | ServiceAccount settings merged with the root settings for this Job's Pod. Account creation requires a separate serviceaccount template call with the same context. | `{}`  |
 
 ### Network Policy configuration
 
-| Name                                               | Description                                                  | Value   |
-| -------------------------------------------------- | ------------------------------------------------------------ | ------- |
-| `networkPolicy.ingress.enabled`                    | Enable creation of NetworkPolicy resources for ingress rules | `false` |
-| `networkPolicy.ingress.explicitNamespacesSelector` | Explict namespace selector for default rule ingress          | `{}`    |
-| `networkPolicy.ingress.additionalRules`            | Array of additional ingress rules                            | `[]`    |
-| `networkPolicy.egress.enabled`                     | Enable creation of NetworkPolicy resources for egress rules  | `false` |
-| `networkPolicy.egress.config`                      | Array of egress rules                                        | `[]`    |
+| Name                                               | Description                                                                                                                                                                                             | Value   |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `networkPolicy.ingress.enabled`                    | Restrict incoming traffic to the configured ports from authorized clients (adds the Ingress policy type). When false, incoming traffic is not restricted.                                               | `false` |
+| `networkPolicy.ingress.ports`                      | NetworkPolicy ingress port maps (`port`, optional `protocol` and `endPort`). Use Pod port names or numbers. If absent or empty, falls back to `service.port`.                                           | `[]`    |
+| `networkPolicy.ingress.explicitNamespacesSelector` | Namespace selector combined with the default `<fullname>-client` Pod selector. If empty, clients must be in the release namespace.                                                                      | `{}`    |
+| `networkPolicy.ingress.additionalRules`            | Additional peers in the ingress `from` list (`podSelector`, `namespaceSelector`, or `ipBlock`). All peers can access the configured ingress ports. Selecting hostNetwork Pods depends on CNI support.   | `[]`    |
+| `networkPolicy.egress.enabled`                     | Restrict outgoing traffic (adds the Egress policy type). An empty config denies all outgoing traffic, including DNS. Does not affect incoming traffic unless networkPolicy.ingress.enabled is also set. | `false` |
+| `networkPolicy.egress.config`                      | Complete NetworkPolicy egress rules.                                                                                                                                                                    | `[]`    |
 
 ### [HTTPRoute](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/) configuration
 

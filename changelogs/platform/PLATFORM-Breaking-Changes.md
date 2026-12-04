@@ -1,5 +1,33 @@
 # Platform Breaking-Changes
 
+## [2.62.0]
+
+### tiles-api
+
+- The importer no longer uses JMX access to Cassandra. If the JMX user was
+  created specifically for the importer, it can be removed, and the JMX port
+  can be disabled on the Cassandra side.
+- Snapshots created when deleting keyspaces are no longer cleaned up during
+  the import process. With `auto_snapshot: true` (Cassandra default) and no
+  TTL, snapshots will accumulate on disk. Configure `auto_snapshot_ttl`, set
+  `auto_snapshot: false`, or delete snapshots manually.
+- The `cassandra.credentials.jmxUser`, `cassandra.credentials.jmxPassword` and
+  `importer.clearSnapshots` values were removed from the chart.
+
+## [2.60.0]
+
+### Release composition
+
+- The `platform`, `styles-api`, and `update-manager` charts are no longer part of the Platform release — they moved to the Core group (Release Core 2.12.0). Upgrade Core to 2.12.0 together with Platform 2.60.0.
+
+### tiles-api
+
+- If CORS is configured in the ingress or proxy, allow the `X-Session-ID` request header tile requests. Add it to `nginx.ingress.kubernetes.io/cors-allow-headers` for nginx or `accessControlAllowHeaders` for Traefik, including any custom overrides. Otherwise, browsers block tile requests even if the preflight response returns HTTP 204.
+
+### navi-back
+
+- Added `naviback.restrictions.indexName`. Possible values are `restrictions_index` and `default`. Use `default` to get custom restrictions from the Restrictions API service.
+
 ## [2.59.0]
 
 ### raster-js-api

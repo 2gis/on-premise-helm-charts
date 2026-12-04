@@ -1,3 +1,57 @@
+## [2.14.0] (2026-12-02)
+
+#### Images
+```
+license
+	- license:3.0.0
+	+ license:3.1.0
+update-manager
+	- dgctl:3.7.0
+	+ dgctl:3.10.1
+	- update-manager:3.7.0
+	+ update-manager:3.10.1
+```
+[Full list of image versions](https://github.com/2gis/on-premise-helm-charts/blob/Core-2.14.0/changelogs/core/core_image_versions.txt)
+
+## [2.13.0] (2026-11-18)
+#### [Breaking-Changes](CORE-Breaking-Changes.md#2130)
+#### Images
+```
+keys
+	- keys-ui:1.9.1
+	+ keys-ui:1.11.2
+license
+	- license:2.6.1
+	+ license:3.0.0
+platform
+	- platform-ui:1.50.0
+	+ platform-ui:1.51.0
+```
+[Full list of image versions](https://github.com/2gis/on-premise-helm-charts/blob/Core-2.13.0/changelogs/core/core_image_versions.txt)
+
+## [2.12.0] (2026-10-28)
+#### [Breaking-Changes](CORE-Breaking-Changes.md#2120)
+#### Images
+```
+keycloak
+	- keycloak-config-cli:6.4.0-debian-12-r11
+	- keycloak-themes:0.0.9
+	- keycloak:26.3.3
+keys
+	- keys-backend:1.180.1
+	+ keys-backend:1.182.0
+platform
+	+ platform-ui:1.50.0
+platform-id
+	+ platform-id:1.5.0
+styles-api
+	+ styles-api:0.50.1
+update-manager
+	+ dgctl:3.7.0
+	+ update-manager:3.7.0
+```
+[Full list of image versions](https://github.com/2gis/on-premise-helm-charts/blob/Core-2.12.0/changelogs/core/core_image_versions.txt)
+
 ## [2.11.1] (2026-09-17)
 
 #### Images

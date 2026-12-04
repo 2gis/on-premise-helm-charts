@@ -106,6 +106,8 @@ dgctlDockerRegistry: ''
 # @param unisearcher.gracefulShutdownInterval Interval (in seconds) used by the application to finish processing current requests before shutting down
 # @param unisearcher.syncer.includeProjectKeyRegexp A regular expression that the project keys must match to be included in the synchronization
 # @param unisearcher.syncer.excludeProjectKeyRegexp A regular expression that the project keys must match to be excluded from the synchronization
+# @param unisearcher.syncer.poolId Optional pool id for exact assignment-based sync
+# @param unisearcher.syncer.assignmentPath Optional path to unisearcher pools assignment yaml
 
 unisearcher:
   enabled: true
@@ -118,7 +120,7 @@ unisearcher:
   image:
     repository: 2gis-on-premise/search-api-v8-unisearcher
     pullPolicy: IfNotPresent
-    tag: 8.34.0
+    tag: 8.40.1
   ports:
     http: 8092
     grpc: 8091
@@ -133,15 +135,17 @@ unisearcher:
   syncer:
     includeProjectKeyRegexp: 'gis\.v4.*'
     excludeProjectKeyRegexp: '^$'
+    poolId: ''
+    assignmentPath: ''
   queueLimit: 30
   securityContext: {}
   resources:
     requests:
       cpu: 1400m
-      memory: 5500Mi
+      memory: 7Gi
     limits:
       cpu: 6000m
-      memory: 7500Mi
+      memory: 9Gi
   livenessProbe:
     enabled: true
     httpGet:
@@ -215,6 +219,27 @@ unisearcher:
       maxSurge: 5%
   revisionHistoryLimit: 10
   gracefulShutdownInterval: 30s
+
+# @section UniSearcher pools settings
+#
+# @param unisearcherPools.enabled Enable pool-mode unisearchers rendering
+# @param unisearcherPools.defaultPoolId Pool receiving every index not explicitly assigned to another pool
+# @param unisearcherPools.pools UniSearcher pools keyed by pool id
+# @extra unisearcherPools.pools.*.replicaCount Replica count override for pool
+# @extra unisearcherPools.pools.*.maxUniSearcherTasks Max unisearcher tasks used by head planner for this pool
+# @extra unisearcherPools.pools.*.indexes List of indexes assigned to this pool
+# @extra unisearcherPools.pools.*.indexes[] Project key (e.g. `gis.v4.1.ru.ru`)
+# @extra unisearcherPools.pools.*.nodeSelector node selector override
+# @extra unisearcherPools.pools.*.tolerations tolerations override
+# @extra unisearcherPools.pools.*.affinity affinity override
+# @extra unisearcherPools.pools.*.resources resources override
+# @extra unisearcherPools.pools.*.hpa hpa override
+# @extra unisearcherPools.pools.*.vpa vpa override
+# @extra unisearcherPools.pools.*.syncer Syncer overrides merged with unisearcher.syncer
+unisearcherPools:
+  enabled: false
+  defaultPoolId: ''
+  pools: {}
 
 # @section Head settings
 
@@ -308,7 +333,7 @@ head:
     image:
       repository: 2gis-on-premise/search-api-v8-head
       pullPolicy: IfNotPresent
-      tag: 8.34.0
+      tag: 8.40.1
     ports:
       grpc: 9010
       http: 9090
@@ -317,10 +342,10 @@ head:
     resources:
       requests:
         cpu: 900m
-        memory: 5500Mi
+        memory: 7Gi
       limits:
         cpu: 2000m
-        memory: 8Gi
+        memory: 9Gi
     logLevel: info
     logFormat: json
     livenessProbe:
@@ -407,7 +432,6 @@ head:
 
 # @param head.envoy.enableAccessLog Enable or disable logging of requests passing through Envoy
 # @param head.envoy.policy Load balancing policy; can be `ROUND_ROBIN`, `LEAST_REQUEST`, or `RANDOM`
-
 # @param head.envoy.faultInjection.enabled Enables or disables the fault injection feature in Envoy for testing service resilience.
 # @param head.envoy.faultInjection.clients.unisearcher Specifies the fault injection settings for the unisearcher client; see [Envoy Fault Injection](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto#extensions-filters-http-fault-v3-httpfault).
 # @param head.envoy.faultInjection.clients.qt Specifies the fault injection settings for the query transformer client; see [Envoy Fault Injection](https://www.envoyproxy.io/docs/envoy/latest/api-v3/extensions/filters/http/fault/v3/fault.proto#extensions-filters-http-fault-v3-httpfault).
@@ -536,6 +560,24 @@ head:
       port: 50051
       ssl: false
     clientFactoryName: grpc-client-factory
+    searchers: []
+
+  # @skip head.aiProductSuggestor.enabled Enable or disable aiProductSuggestor
+  # @skip head.aiProductSuggestor.endpoint.address Address of the aiProductSuggestor service
+  # @skip head.aiProductSuggestor.endpoint.port Port of the aiProductSuggestor service
+  # @skip head.aiProductSuggestor.endpoint.ssl Enable or disable TLS encryption for the aiProductSuggestor service
+  # @skip head.aiProductSuggestor.clientFactoryName Client factory name for the aiProductSuggestor client (used to enable/disable SSL when debugging locally)
+  # @skip head.aiProductSuggestor.timeoutMs Connection timeout (in milliseconds) for the aiProductSuggestor service
+  # @skip head.aiProductSuggestor.searchers List of searchers for which aiProductSuggestor will be enabled
+
+  aiProductSuggestor:
+    enabled: false
+    endpoint:
+      address: ''
+      port: 50051
+      ssl: false
+    clientFactoryName: grpc-client-factory
+    timeoutMs: 200
     searchers: []
 
 # @skip head.recsysRanker.enabled Enable or disable recsysRanker
@@ -675,7 +717,7 @@ filesStorage:
   image:
     repository: 2gis-on-premise/search-api-v8-files-storage
     pullPolicy: IfNotPresent
-    tag: 8.34.0
+    tag: 8.40.1
   podSecurityContext: {}
   imagePullSecrets: []
   nodeSelector: {}
@@ -774,7 +816,7 @@ dataAdapter:
   image:
     repository: 2gis-on-premise/search-api-v8-data-adapter
     pullPolicy: IfNotPresent
-    tag: 8.34.0
+    tag: 8.40.1
   podSecurityContext: {}
   imagePullSecrets: []
   nodeSelector: {}
@@ -867,7 +909,7 @@ portal:
   image:
     repository: 2gis-on-premise/search-api-v8-portal
     pullPolicy: IfNotPresent
-    tag: 8.34.0
+    tag: 8.40.1
   podSecurityContext: {}
   imagePullSecrets: []
   nodeSelector: {}
@@ -969,7 +1011,7 @@ controller:
   image:
     repository: 2gis-on-premise/search-api-v8-controller
     pullPolicy: IfNotPresent
-    tag: 8.34.0
+    tag: 8.40.1
   podSecurityContext: {}
   imagePullSecrets: []
   nodeSelector: {}
@@ -1101,7 +1143,7 @@ indexer:
   image:
     repository: 2gis-on-premise/search-api-v8-indexer
     pullPolicy: IfNotPresent
-    tag: 8.34.0
+    tag: 8.40.1
   podSecurityContext: {}
   imagePullSecrets: []
   nodeSelector: {}
@@ -1206,7 +1248,7 @@ syncer:
   image:
     repository: 2gis-on-premise/search-api-v8-syncer
     pullPolicy: IfNotPresent
-    tag: 8.34.0
+    tag: 8.40.1
   securityContext: {}
   resources:
     requests:
@@ -1540,7 +1582,7 @@ ingressRouter:
   image:
     repository: 2gis-on-premise/search-api-v8-ingress-router
     pullPolicy: IfNotPresent
-    tag: 8.34.0
+    tag: 8.40.1
   imagePullSecrets: []
   matchLabels: {}
   podLabels: {}
@@ -1703,7 +1745,7 @@ segmentDetector:
   image:
     repository: 2gis-on-premise/search-api-v8-segment-detector
     pullPolicy: IfNotPresent
-    tag: 8.34.0
+    tag: 8.40.1
   imagePullSecrets: []
   segmentDetectorGrpcThreads: 2
   dataUpdateFrequencySec: 60

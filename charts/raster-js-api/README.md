@@ -6,6 +6,26 @@ To learn more about configuration, architecture, and requirements, see the offic
 * [On-Premise API Platform Overview](https://docs.2gis.com/en/on-premise-api-platform/overview/summary)
 * [Maps API Documentation](https://docs.2gis.com/en/on-premise-api-platform/architecture/maps#rasterjs-api)
 
+## NetworkPolicy
+
+The policy is created only when `networkPolicy.ingress.enabled` or `networkPolicy.egress.enabled` is true. When both `ingress.enabled` and `networkPolicy.ingress.enabled` are true, `ingress.networkPolicyPeer` is appended to the user-provided `additionalRules` without duplicating an identical peer. The default selects ingress-nginx controller Pods in the release namespace, matching the scoped controller in the deployment configuration. Existing values files do not need the new parameter.
+
+For a controller in another namespace, configure both selectors in the same peer so that both must match:
+
+```yaml
+ingress:
+	networkPolicyPeer:
+		namespaceSelector:
+			matchLabels:
+				kubernetes.io/metadata.name: ingress-nginx
+		podSelector:
+			matchLabels:
+				app.kubernetes.io/name: ingress-nginx
+				app.kubernetes.io/component: controller
+```
+
+Compatibility: this chart previously did not render a NetworkPolicy. Upgrading a release with either policy direction enabled now activates that restriction; review the configured clients and egress destinations before upgrading. With both flags disabled, manifests are unchanged. The library always includes an authorized-client `from` selector, even when `additionalRules` is absent or empty; adding the controller peer expands access and does not replace an unrestricted rule. Egress settings are preserved. The current library uses `service.port` and ignores `networkPolicy.ingress.ports`; support for explicit ports is handled in a separate PR. Controller access depends on correct labels and CNI support for hostNetwork Pods.
+
 ## Values
 
 ### Docker Registry settings
@@ -43,20 +63,21 @@ To learn more about configuration, architecture, and requirements, see the offic
 | Name               | Description | Value                           |
 | ------------------ | ----------- | ------------------------------- |
 | `image.repository` | Repository  | `2gis-on-premise/raster-js-api` |
-| `image.tag`        | Tag         | `4.2.1`                         |
+| `image.tag`        | Tag         | `4.2.2`                         |
 | `image.pullPolicy` | Pull Policy | `IfNotPresent`                  |
 
 ### API settings
 
-| Name                      | Description                                                                                                                               | Value   |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `api.publicHost`          | **required** Host on which the service will be available, e.g. 'maps-raster.ingress.host'.                                                | `""`    |
-| `api.protocol`            | Protocol to use: `http`, `https`.                                                                                                         | `https` |
-| `api.tileServerUrl`       | URL of the tile server, e.g. 'https://tiles-api.ingress.host'.                                                                            | `""`    |
-| `api.catalogApiServerUrl` | URL of the Catalog API service, e.g. 'https://catalog-api.ingress.host'.                                                                  | `""`    |
-| `api.catalogApiKey`       | API key for the Catalog API service. Stored in a Kubernetes Secret and mounted into the container via `secretKeyRef`.                     | `""`    |
-| `api.key`                 | Optional API key that will be included in tile requests. Stored in a Kubernetes Secret and mounted into the container via `secretKeyRef`. | `""`    |
-| `api.keyServerUrl`        | Keys-api service URL, e.g. 'https://keys-api.ingress.host/public/v1/keys/'                                                                | `""`    |
+| Name                      | Description                                                                                                                               | Value    |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `api.publicHost`          | **required** Host on which the service will be available, e.g. 'maps-raster.ingress.host'.                                                | `""`     |
+| `api.protocol`            | Protocol to use: `http`, `https`.                                                                                                         | `https`  |
+| `api.tileServerUrl`       | URL of the tile server, e.g. 'https://tiles-api.ingress.host'. The tile server must have a tileset with `kind: raster` configured.        | `""`     |
+| `api.tileSet`             | Tileset of the Tiles API service to use, e.g. 'raster'.                                                                                   | `raster` |
+| `api.catalogApiServerUrl` | URL of the Catalog API service, e.g. 'https://catalog-api.ingress.host'.                                                                  | `""`     |
+| `api.catalogApiKey`       | API key for the Catalog API service. Stored in a Kubernetes Secret and mounted into the container via `secretKeyRef`.                     | `""`     |
+| `api.key`                 | Optional API key that will be included in tile requests. Stored in a Kubernetes Secret and mounted into the container via `secretKeyRef`. | `""`     |
+| `api.keyServerUrl`        | Keys-api service URL, e.g. 'https://keys-api.ingress.host/public/v1/keys/'                                                                | `""`     |
 
 ### Strategy settings
 
@@ -86,14 +107,15 @@ To learn more about configuration, architecture, and requirements, see the offic
 
 ### Kubernetes [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) settings
 
-| Name                                 | Description                               | Value                       |
-| ------------------------------------ | ----------------------------------------- | --------------------------- |
-| `ingress.enabled`                    | If Ingress is enabled for the service.    | `false`                     |
-| `ingress.className`                  | Name of the Ingress controller class.     | `nginx`                     |
-| `ingress.hosts[0].host`              | Hostname for the Ingress service.         | `raster-js-api.example.com` |
-| `ingress.hosts[0].paths[0].path`     | Path of the host for the Ingress service. | `/`                         |
-| `ingress.hosts[0].paths[0].pathType` | Type of the path for the Ingress service. | `Prefix`                    |
-| `ingress.tls`                        | TLS configuration                         | `[]`                        |
+| Name                                 | Description                                                                                                                                                                                                                                                                                                                                                              | Value                       |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| `ingress.enabled`                    | If Ingress is enabled for the service.                                                                                                                                                                                                                                                                                                                                   | `false`                     |
+| `ingress.className`                  | Name of the Ingress controller class.                                                                                                                                                                                                                                                                                                                                    | `nginx`                     |
+| `ingress.networkPolicyPeer`          | Controller peer appended when both Ingress and ingress NetworkPolicy are enabled. Defaults to ingress-nginx controller Pods in the release namespace. For a controller in another namespace, set namespaceSelector and podSelector in this same peer; both must match. Selecting hostNetwork Pods depends on CNI support. Must not be empty when both flags are enabled. | `{}`                        |
+| `ingress.hosts[0].host`              | Hostname for the Ingress service.                                                                                                                                                                                                                                                                                                                                        | `raster-js-api.example.com` |
+| `ingress.hosts[0].paths[0].path`     | Path of the host for the Ingress service.                                                                                                                                                                                                                                                                                                                                | `/`                         |
+| `ingress.hosts[0].paths[0].pathType` | Type of the path for the Ingress service.                                                                                                                                                                                                                                                                                                                                | `Prefix`                    |
+| `ingress.tls`                        | TLS configuration                                                                                                                                                                                                                                                                                                                                                        | `[]`                        |
 
 ### [HTTPRoute](https://gateway-api.sigs.k8s.io/reference/api-types/httproute/) configuration
 
@@ -143,6 +165,16 @@ To learn more about configuration, architecture, and requirements, see the offic
 | `pdb.enabled`        | If PDB is enabled for the service.                   | `false` |
 | `pdb.minAvailable`   | How many pods must be available after the eviction.  | `""`    |
 | `pdb.maxUnavailable` | How many pods can be unavailable after the eviction. | `1`     |
+
+### Kubernetes [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) settings
+
+| Name                                               | Description                                                                                                                                                                                                                                                         | Value   |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `networkPolicy.ingress.enabled`                    | Restrict incoming traffic to Service target ports. Allows client Pods labeled `<fullname>-client: "true"` and configured additional peers. No policy is created when both directions are disabled.                                                                  | `false` |
+| `networkPolicy.ingress.explicitNamespacesSelector` | Namespace selector combined with the default client Pod selector. If empty, only clients in the release namespace are allowed.                                                                                                                                      | `{}`    |
+| `networkPolicy.ingress.additionalRules`            | Additional peers allowed to access the policy ports. These are entries in `from`, not complete ingress rules. User peers are preserved; ingress.networkPolicyPeer is appended only when both Ingress and ingress NetworkPolicy are enabled, unless already present. | `[]`    |
+| `networkPolicy.egress.enabled`                     | Restrict outgoing traffic using `networkPolicy.egress.config`. An empty list denies all outgoing traffic, including DNS. With only egress enabled, this policy does not restrict incoming traffic.                                                                  | `false` |
+| `networkPolicy.egress.config`                      | Complete NetworkPolicy egress rules. Include DNS and any required destinations when egress restrictions are enabled.                                                                                                                                                | `[]`    |
 
 ### customCAs **Custom Certificate Authority**
 

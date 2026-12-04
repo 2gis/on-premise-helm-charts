@@ -91,8 +91,8 @@ environments:
 values:
   - valuesPath: {{ .Values.valuesPath }}
     basePath: {{ .Values.basePath }}
-  - versionCore: 2.11.1
-    versionPlatform: 2.59.0
+  - versionCore: 2.14.0
+    versionPlatform: 2.62.0
     versionPro: 2.6.1
     versionCitylens: 2.3.0
     kubeContext: default
@@ -109,7 +109,6 @@ values:
 
   - licenseIngress: {{ .Values.ingressHostPrefix }}license.{{ .Values.domain }}
     keysApiIngress: {{ .Values.ingressHostPrefix }}keys-api.{{ .Values.domain }}
-    keysAdminIngress: {{ .Values.ingressHostPrefix }}keys-admin.{{ .Values.domain }}
     catalogIngress: {{ .Values.ingressHostPrefix }}catalog-api.{{ .Values.domain }}
     searchIngress: {{ .Values.ingressHostPrefix }}search-api.{{ .Values.domain }}
     searchIngressV8: {{ .Values.ingressHostPrefix }}search-api-v8.{{ .Values.domain }}
@@ -128,7 +127,7 @@ values:
     naviRouterIngress: {{ .Values.ingressHostPrefix }}navi-router.{{ .Values.domain }}
     naviVrpSolverIngress: {{ .Values.ingressHostPrefix }}navi-vrp-solver.{{ .Values.domain }}
     naviVrpTaskManagerIngress: {{ .Values.ingressHostPrefix }}navi-vrp-task-manager.{{ .Values.domain }}
-    keycloakIngress: {{ .Values.ingressHostPrefix }}keycloak.{{ .Values.domain }}
+    platformIdIngress: {{ .Values.ingressHostPrefix }}platform-id.{{ .Values.domain }}
     proPermissionsIngress: {{ .Values.ingressHostPrefix }}pro-api-permissions.{{ .Values.domain }}
     proApiIngress: {{ .Values.ingressHostPrefix }}pro-api.{{ .Values.domain }}
     proUiIngress: {{ .Values.ingressHostPrefix }}pro-ui.{{ .Values.domain }}

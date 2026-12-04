@@ -14,9 +14,9 @@ helmfiles:
 # - path: {{ .Values.basePath }}/services/infra/sandbox-infra/elasticsearch.yaml.gotmpl
 # - path: {{ .Values.basePath }}/services/infra/sandbox-infra/clickhouse.yaml.gotmpl
 # - path: {{ .Values.basePath }}/services/infra/redis.yaml.gotmpl
-# Keycloak (опц.; в минимальном профиле не ставится, OIDC keys отключён):
-# - path: {{ .Values.basePath }}/services/core/keycloak.yaml.gotmpl
 - path: {{ .Values.basePath }}/services/core/license.yaml.gotmpl
+# Platform ID — OIDC-провайдер для keys (обязателен: OIDC включён по умолчанию):
+- path: {{ .Values.basePath }}/services/core/platform-id.yaml.gotmpl
 - path: {{ .Values.basePath }}/services/core/keys.yaml.gotmpl
 # Сбор статистики (необязателен; ClickHouse + Kafka):
 # - path: {{ .Values.basePath }}/services/api-platform/stat-receiver.yaml.gotmpl
@@ -24,8 +24,8 @@ helmfiles:
 # Пробки (необязательны, docs):
 # - path: {{ .Values.basePath }}/services/api-platform/traffic-proxy.yaml.gotmpl
 # Стили (необязательны):
-# - path: {{ .Values.basePath }}/services/api-platform/styles.yaml.gotmpl
-- path: {{ .Values.basePath }}/services/api-platform/platform.yaml.gotmpl
+# - path: {{ .Values.basePath }}/services/core/styles.yaml.gotmpl
+- path: {{ .Values.basePath }}/services/core/platform.yaml.gotmpl
 - path: {{ .Values.basePath }}/services/api-platform/mapgl.yaml.gotmpl
 - path: {{ .Values.basePath }}/services/api-platform/search.yaml.gotmpl
 - path: {{ .Values.basePath }}/services/api-platform/raster-js-api.yaml.gotmpl
