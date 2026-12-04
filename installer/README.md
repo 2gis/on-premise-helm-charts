@@ -15,7 +15,7 @@
 - (опционально) [sops](https://github.com/getsops/sops) 3.9+ и [helm-secrets](https://github.com/jkroepke/helm-secrets) - шифрование секретов (см. [Секреты](#секреты))
 - S3-совместимое хранилище (MinIO, Ceph и др.)
 - Docker registry с образами 2GIS
-- Утилита [dgctl](https://hub.docker.com/r/2gis/dgctl) версии 3.6+ (для загрузки данных, образ `2gis/dgctl:3`)
+- Утилита [dgctl](https://hub.docker.com/r/2gis/dgctl) версии **3.8.0+** (для загрузки данных, образа и лицензий; образ `2gis/dgctl:3`)
 - Лицензионный ключ 2GIS (оформляется через [форму на dev.2gis.ru](https://dev.2gis.ru/onpremise#form))
 
 Подробнее: [System Requirements](https://docs.2gis.com/on-premise-api-platform/requirements)
@@ -629,11 +629,12 @@ kubernetes-ready пример API-платформы (infra + core + api-platfor
    ```bash
    helmfile -e sandbox -f installer/helmfile/example/deploy/sandbox.yaml.gotmpl apply \
      --selector group=api-platform \
-     --diff-args --skip-schema-validation --args --skip-schema-validation
+     --diff-args --skip-schema-validation --sync-args --skip-schema-validation
    ```
 
-   > **`--skip-schema-validation`** нужен, потому что values-схемы api-platform-чартов не принимают
-   > `dgctlDockerRegistry` в формате `host:port` (в sandbox - `kind-registry:5000`).
+    > **`--skip-schema-validation`** нужен, потому что values-схемы api-platform-чартов не принимают
+    > `dgctlDockerRegistry` в формате `host:port` (в sandbox - `kind-registry:5000`).
+    > Передавайте его через `--diff-args` и `--sync-args`.
 
 7. **Доступ** - сервисы доступны по hostname `*.sandbox` (например `http://search-api.sandbox`).
    Добавьте в `/etc/hosts` блок из `installer/scripts/sandbox-hosts.sh`

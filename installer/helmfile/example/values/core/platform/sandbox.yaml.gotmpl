@@ -1,15 +1,19 @@
 ui:
   pages: "status,playground,license"
-  # Сервисы вне минимального профиля sandbox (styles, pro, citylens):
+  platform:
+    api:
+      url: http://keys-api.sandbox
   status:
     pro: ''
     mapStyles: ''
   mapStyles:
-    entryPageUrl: ''
+    entryPageUrl: http://styles-api.sandbox
   pro:
-    entryPageUrl: ''
+    entryPageUrl: http://pro-ui.sandbox
   cityLens:
-    entryPageUrl: ''
+    entryPageUrl: http://citylens-routes-ui.sandbox
+  onpremise:
+    entryPageUrl: http://platform.sandbox
   resources:
     requests:
       cpu: 100m

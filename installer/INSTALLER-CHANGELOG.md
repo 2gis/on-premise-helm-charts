@@ -26,7 +26,6 @@
 - Optional shared layers: `environments/_common.yaml.gotmpl`, `values/{group}/{svc}/_common.yaml.gotmpl`
 - Manifest pinning via `dgctlManifests` in the env file, resolved centrally in `values/dgctl.yaml.gotmpl`
 - navi-back releases carry a `family: navi-back` label (whole-family selector)
-
 ## [2026-12-02]
 
 #### Supported versions
