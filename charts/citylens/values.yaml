@@ -110,7 +110,7 @@ api:
   image:
     repository: 2gis-on-premise/citylens-api
     pullPolicy: IfNotPresent
-    tag: 1.18.3
+    tag: 1.20.0
 
   replicas: 4
 
@@ -223,6 +223,7 @@ api:
 # @param web.auth.clientSecret Client Secret from keycloak. **Required**
 # @param web.auth.verifySsl Enable\Disable SSL check.
 # @param web.auth.pkce Enable\Disable PKCE (Proof Key for Code Exchange) in Authorization Code flow.
+# @param web.cookiesSecretKey Secret key for signing session cookies, as a hex string. **Required**
 
 # @section Custom settings
 
@@ -246,7 +247,7 @@ web:
   image:
     repository: 2gis-on-premise/citylens-web
     pullPolicy: IfNotPresent
-    tag: 1.18.3
+    tag: 1.20.0
 
   replicas: 1
 
@@ -283,6 +284,8 @@ web:
     # - hosts:
     #   - citylens-web.example.com
     #   secretName: secret.tls
+
+  cookiesSecretKey: ''
 
   auth:
     enabled: false
@@ -746,7 +749,7 @@ worker:
     image:
       repository: 2gis-on-premise/citylens-workers
       pullPolicy: IfNotPresent
-      tag: 1.18.3
+      tag: 1.20.0
 
     revisionHistoryLimit: 3
 
@@ -782,7 +785,7 @@ migrations:
   image:
     repository: 2gis-on-premise/citylens-database
     pullPolicy: IfNotPresent
-    tag: 1.18.0
+    tag: 1.20.0
 
   resources:
     requests:
@@ -949,6 +952,7 @@ headerLinks:
 # @section PRO integration (only when Pro reporter enabled)
 
 # @param pro.baseUrl PRO API URL. Ex: http(s)://pro-api.svc
+# @param pro.uiBaseUrl PRO UI root URL for "Open in PRO" links (PRO/feedback). Set with `pro.baseUrl`. Ex: https://pro.example.com
 # @param pro.key PRO API auth token
 # @param pro.verifySsl Set to `false` if pro.baseUrl must be accessed via https without certificate validation. **Required**
 # @param pro.framesAssetId PRO Frames asset id (used for filters actualization). Ex: your_frames_asset_name
@@ -956,6 +960,7 @@ headerLinks:
 
 pro:
   baseUrl: ''
+  uiBaseUrl: ''
   key: ''
   verifySsl: true
   framesAssetId: ''
