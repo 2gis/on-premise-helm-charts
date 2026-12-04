@@ -56,9 +56,17 @@ fi
 HOSTS=$(grep -oE "^ *(- )?[a-zA-Z0-9]+Ingress: (\{\{ \.Values\.ingressHostPrefix \}\})?[a-z0-9-]+\.\{\{ \.Values\.domain \}\}" "${COMMON}" \
   | sed -E "s/^ *(- )?[a-zA-Z0-9]+Ingress: (\{\{ \.Values\.ingressHostPrefix \}\})?//; s/\{\{ \.Values\.domain \}\}/${DOMAIN}/" | sort -u)
 HOSTS="${HOSTS}
-s3.${DOMAIN}
-navi-attr-all-car.${DOMAIN}
-navi-back-all-car.${DOMAIN}"
+s3.${DOMAIN}"
+
+# navi-релизы: имя = navi-back/<attr>-<правило> из rules-файла окружения
+RULES_FILE="${REPO_ROOT}/installer/helmfile/example/values/api-platform/navi-rules/${DOMAIN}-rules.yaml.gotmpl"
+if [ -f "${RULES_FILE}" ]; then
+  for n in $(grep -oE '^[[:space:]]*- name: .+$' "${RULES_FILE}" | sed -E 's/^[[:space:]]*- name:[[:space:]]*//'); do
+    HOSTS="${HOSTS}
+navi-back-${n}.${DOMAIN}
+navi-attr-${n}.${DOMAIN}"
+  done
+fi
 
 echo "# --- sandbox (${DOMAIN}) --- ${BASH_SOURCE[0]##*/}: IP хоста = ${HOST_IP}"
 echo "${HOSTS}" | sort -u | awk -v ip="${HOST_IP}" '{printf "%s\t%s\n", ip, $1}'
