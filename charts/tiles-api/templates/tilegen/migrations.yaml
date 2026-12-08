@@ -39,7 +39,7 @@ spec:
         {{- if $.Values.customCAs.bundle }}
         - name: custom-ca
           configMap:
-            name: {{ include "tiles.fullname" . }}-custom-ca
+            name: {{ include "tiles.fullname" $ }}-custom-ca
         {{- end }}
 
       {{- with .nodeSelector }}
