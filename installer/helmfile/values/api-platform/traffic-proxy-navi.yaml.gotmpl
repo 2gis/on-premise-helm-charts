@@ -3,10 +3,6 @@ proxy:
   host: https://datagateway.api.2gis.com
   locationDG: true
   licenseKey: {{ .Values.license.key }}
-  log:
-    errorLog:
-      level: error # Allowed values: `debug`, `info`, `notice`, `warn`, `error`, `crit`, `alert`, `emerg`.
-
 ingress:
   enabled: false
   className: {{ .Values.ingressClassName }}

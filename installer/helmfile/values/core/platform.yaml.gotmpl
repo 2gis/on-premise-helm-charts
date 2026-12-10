@@ -1,7 +1,7 @@
 {{- $protocol := ternary "https" "http" .Values.ingressTls }}
 ui:
   brand: 2gis
-  pages: "profile,signup,users,keys,license"
+  pages: "profile,signup,users,keys,license,status,playground,map_styles,update_manager"
   oauth:
     wellknownUrl: {{ $protocol }}://{{ .Values.platformIdIngress }}/realms/Platform/.well-known/openid-configuration
     clientId: platform-client
@@ -11,6 +11,9 @@ ui:
     safeHosts: '.*'
     secure: {{ .Values.ingressTls }}
   bffSecure: {{ .Values.ingressTls }}
+  platform:
+    api:
+      url: {{ $protocol }}://{{ .Values.keysApiIngress }}
   playgrounds: mapgl,geocoder,directions,static
   status:
     mapgl: "MapGL JS={{ $protocol }}://{{ .Values.mapglIngress }},Tiles API={{ $protocol }}://{{ .Values.tilesMultiIngress }}/healthcheck"
@@ -34,6 +37,7 @@ ui:
 
   mapStyles:
     url: "{{ $protocol }}://{{ .Values.stylesIngress }}"
+    entryPageUrl: {{ $protocol }}://{{ .Values.stylesIngress }}
     key: {{ .Values.key }}
 
   updateManager:
@@ -47,8 +51,6 @@ ui:
     entryPageUrl: {{ $protocol }}://{{ .Values.proUiIngress }}
   cityLens:
     entryPageUrl: {{ $protocol }}://{{ .Values.citylensRoutesUiIngress }}
-  onpremise:
-    entryPageUrl: ''
 
   kitDocs:
     entryPageUrl: https://docs.2gis.com/on-premise

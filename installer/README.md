@@ -388,7 +388,7 @@ helmfiles:
 | Сервис | Описание | Инфраструктура | Сервисы |
 |---|---|---|---|
 | License | Управление лицензиями 2GIS | S3 | - |
-| Keys | Управление API-ключами | PostgreSQL, S3, Redis (опц.), Kafka (опц.) | Platform ID (опц.) |
+| Keys | Управление API-ключами | PostgreSQL, S3, Redis (опц.), Kafka (опц.) | Platform ID (обязателен: OIDC включён по умолчанию) |
 | Platform ID | Аутентификация пользователей (OIDC) | PostgreSQL | - |
 | Platform Manager | Веб-интерфейс и API-платформа | PostgreSQL, S3, Redis | Platform ID (OIDC) |
 | Styles API | Хранение и отдача стилей карт | S3 | - |
@@ -400,21 +400,28 @@ helmfiles:
 helmfile -e <env> -f $HELMFILE_VALUES/deploy/<env>.yaml.gotmpl apply --selector group=core
 ```
 
-**Лицензия.** При первом запуске pod license не стартует - это ожидаемое поведение. Получите файл лицензии:
+**Лицензия.** Поведение зависит от типа лицензии (`license.type` в values сервиса license):
 
-```bash
-docker run --rm \
-  -v $(pwd)/dgctl-config.yaml:/dgctl-config.yaml \
-  --user $(id -u):$(id -g) \
-  2gis/dgctl:3 \
-  license --config=/dgctl-config.yaml
-```
+- **Online (Internet, `license.type: 4`)** - сервис сам запрашивает лицензию у DataGateway при
+  старте и периодически её обновляет; ручных действий не требуется.
+- **Offline** - при первом запуске pod license не стартует, это ожидаемое поведение. Получите
+  файл лицензии:
 
-После этого повторно запустите установку license:
+  ```bash
+  docker run --rm \
+    -v $(pwd)/dgctl-config.yaml:/dgctl-config.yaml \
+    --user $(id -u):$(id -g) \
+    2gis/dgctl:3 \
+    license --config=/dgctl-config.yaml
+  ```
 
-```bash
-helmfile -e <env> -f $HELMFILE_VALUES/deploy/<env>.yaml.gotmpl apply --selector service=license
-```
+  и повторно примените релиз:
+
+  ```bash
+  helmfile -e <env> -f $HELMFILE_VALUES/deploy/<env>.yaml.gotmpl apply --selector service=license
+  ```
+
+Подробнее: [Get License](https://docs.2gis.com/on-premise-api-platform/installation#get-license).
 
 Проверьте статус лицензии: [License](https://docs.2gis.com/on-premise-api-platform/installation#check-license-status).
 
@@ -617,13 +624,15 @@ kubernetes-ready пример API-платформы (infra + core + api-platfor
    - Platform ID: realms импортируются автоматически при старте контейнера, `--import-realm` (чарт - `charts/platform-id/realms/`);
    - Keys: bootstrap Job создаёт дефолтного партнёра, подписку и API-ключ, а `postsync`-хук
      (`installer/scripts/create_sandbox_key.sh`) забирает ключ из логов Job и сохраняет его в sandbox values;
-   - License: при первом запуске pod может не стартовать без валидной лицензии -
-     [получите лицензию](https://docs.2gis.com/on-premise-api-platform/installation#get-license)
-     и повторите деплой.
-     Также для получения лицензии можно воспользоваться командой:
+   - License: с онлайн-лицензией (`license.type: 4`, см. `values/core/license/sandbox.yaml.gotmpl`)
+     сервис получает её сам при старте, дополнительных действий не нужно.
+     Для offline-лицензии pod при первом запуске не стартует - получите файл лицензии
+     ([Get License](https://docs.2gis.com/on-premise-api-platform/installation#get-license)),
+     например:
      ```bash
      ./installer/dgctl/pull.sh dgctl-config-sandbox.yaml -l
      ```
+     и повторите деплой.
 
 6. **Развёртывание API-платформы** (search, tiles, catalog, navi, mapgl, …):
    ```bash

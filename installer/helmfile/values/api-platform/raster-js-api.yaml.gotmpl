@@ -4,10 +4,6 @@ api:
   publicHost: '{{ .Values.rasterJsApiIngress }}'
   protocol: '{{ $protocol }}'
   tileServerUrl: '{{ $protocol }}://{{ .Values.tilesRasterIngress }}'
-  trafficTileServerUrl: '' # необходим отдельный прокси до растровых пробок
-  {{- $traffic := ternary (printf "%s://%s" $protocol .Values.trafficProxyMapIngress) "" (has (lower .Values.proxyMode) (list "map" "full")) }}
-  trafficTimestampServerUrl: '{{ $traffic }}'
-  trafficScoreServerUrl: '{{ $traffic }}'
   catalogApiServerUrl: '{{ $protocol }}://{{ .Values.catalogIngress }}'
   keyServerUrl: '{{ $protocol }}://{{ .Values.keysApiIngress }}/public/v1/keys/'
   catalogApiKey: '{{ .Values.key }}'

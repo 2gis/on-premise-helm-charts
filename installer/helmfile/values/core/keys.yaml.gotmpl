@@ -1,6 +1,5 @@
 {{- $protocol := ternary "https" "http" .Values.ingressTls }}
 api:
-  logLevel: warning   # Can be: `trace`, `debug`, `info`, `warning`, `error`, `fatal`.
   oidc:
     enabled: true
     enableSinglePartnerMode: true
@@ -42,14 +41,6 @@ api:
       secretName: {{ .Values.tlsSecret }}
     {{- end }}
 
-migrate:
-  logLevel: warning   # Can be: `trace`, `debug`, `info`, `warning`, `error`, `fatal`.
-
-tasker:
-  logLevel: warning   # Can be: `trace`, `debug`, `info`, `warning`, `error`, `fatal`.
-
-dispatcher:
-  logLevel: warning   # Can be: `trace`, `debug`, `info`, `warning`, `error`, `fatal`.
 
 kafka:
   stats:
