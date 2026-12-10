@@ -23,9 +23,17 @@
   (README, "Проброс set-записей в релиз")
 - Environments are file-driven: a new environment = a new `$HELMFILE_VALUES/environments/<env>.yaml(.gotmpl)`,
   no helmfile edits (missing env file fails with the expected path)
-- Optional shared layers: `environments/_common.yaml.gotmpl`, `values/{group}/{svc}/_common.yaml.gotmpl`
-- Manifest pinning via `dgctlManifests` in the env file, resolved centrally in `values/dgctl.yaml.gotmpl`
+- Optional shared layers: `environments/_common.yaml.gotmpl`, `environments/_common.secrets.yaml`,
+  `values/{group}/{svc}/_common.yaml.gotmpl`
+- **Release name prefix** (`releasePrefix`, default empty): set `- releasePrefix: '{{ .Environment.Name }}-'`
+  in the env file or `environments/_common.yaml.gotmpl`; release names become `{prefix}keys`,
+  `{prefix}catalog-api`, etc (README, "Префикс имён релизов")
+- **Ingress host prefix** (`ingressHostPrefix`, default empty): prepended to all `{service}.{domain}`
+  ingress hostnames (README, "Префикс ingress-хостов")
+- Manifest pinning via `dgctlManifests` in the env file, resolved centrally in `values/dgctl.yaml.gotmpl`;
+  `dgctlStorage.region` is now read from values (default `US`)
 - navi-back releases carry a `family: navi-back` label (whole-family selector)
+- Documented how to add custom releases outside the installer: `installer/helmfile/example/services/README.md`
 
 ## [2026-12-02]
 
