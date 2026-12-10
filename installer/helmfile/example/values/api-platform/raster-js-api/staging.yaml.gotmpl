@@ -1,5 +1,3 @@
-# replicas: see chart defaults
-# replicaCount: 1
 
 api:
   # TODO (опционально): переопределить параметры ниже, если нужны отдельные эндпоинты/ключ
@@ -8,12 +6,3 @@ api:
   # trafficScoreServerUrl: '' # по умолчанию - trafficProxyMapIngress при proxyMode: map|full
   # catalogApiKey: '' # отдельный ключ для Catalog API
   catalogApiKey: '{{ .Values.key }}'
-
-# resources: see chart defaults
-# resources:
-#   requests:
-#     cpu: 10m
-#     memory: 24Mi
-#   limits:
-#     cpu: 700m
-#     memory: 256Mi
