@@ -404,6 +404,11 @@ helmfiles:
 helmfile -e <env> -f $HELMFILE_VALUES/deploy/<env>.yaml.gotmpl apply --selector group=core
 ```
 
+> **Масштабирование Platform ID.** При `replicaCount > 1` включите sticky-сессии, иначе авторизация
+> будет теряться между репликами Keycloak: либо аннотации ingress
+> (`nginx.ingress.kubernetes.io/affinity: cookie` + `session-cookie-*`), либо chart-native
+> `service.sessionAffinity: ClientIP`.
+
 **Лицензия.** Поведение зависит от типа лицензии (`license.type` в values сервиса license):
 
 - **Online (Internet, `license.type: 4`)** - сервис сам запрашивает лицензию у DataGateway при
@@ -867,6 +872,11 @@ ingressController: traefik
 - `proxy` - настройки проксирования (таймауты, лимиты тела запроса)
 - `corsGet` - настройка, выделенная под s3 (где разрешён только `GET`)
 - `vpn` - настройка, разрешающая доступ только из указанных IP-диапазонов
+
+Группа `vpn` (whitelist / middleware) включается флагом окружения `ingressVpnEnabled`
+(по умолчанию `true`). Чтобы не ограничивать источники запросов, задайте в файле
+окружения `- ingressVpnEnabled: false` - тогда `whitelist-source-range` / middleware
+`*-allow-vpn-office` не навешиваются ни на один сервис.
 
 Для изменения состава навешиваемых аннотаций переопределите в шаблоне сервиса:
 

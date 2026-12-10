@@ -1,5 +1,7 @@
 {{/*
 Available Ingress annotations
+VPN group (whitelist-source-range / traefik middleware) is included only when
+.Values.ingressVpnEnabled is not false (default: enabled).
 */}}
 {{- define "ingressConfig" -}}
 nginx:
@@ -17,13 +19,17 @@ nginx:
   corsGet:
     nginx.ingress.kubernetes.io/cors-allow-origin: "*"
     nginx.ingress.kubernetes.io/cors-allow-methods: "GET"
+  {{- if ne (index .Values "ingressVpnEnabled") false }}
   vpn:
     nginx.ingress.kubernetes.io/whitelist-source-range: "10.0.0.0/8"
+  {{- end }}
 traefik:
   cors: "{{ .Environment.Name }}-cors-headers@kubernetescrd"
   proxy: "{{ .Environment.Name }}-buffering-limit@kubernetescrd"
   corsGet: "{{ .Environment.Name }}-s3-cors-headers@kubernetescrd"
+  {{- if ne (index .Values "ingressVpnEnabled") false }}
   vpn: "{{ .Environment.Name }}-allow-vpn-office@kubernetescrd"
+  {{- end }}
 {{- end -}}
 
 {{/*
