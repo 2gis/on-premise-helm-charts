@@ -1,19 +1,10 @@
 ui:
-  pages: "status,playground,license"
-  platform:
-    api:
-      url: http://keys-api.sandbox
+  # Страницы под обязательный набор сервисов (styles/stat/update-manager/static не ставятся).
+  pages: "profile,users,keys,license,status,playground"
+  playgrounds: mapgl,geocoder,directions,static
   status:
     pro: ''
     mapStyles: ''
-  mapStyles:
-    entryPageUrl: http://styles-api.sandbox
-  pro:
-    entryPageUrl: http://pro-ui.sandbox
-  cityLens:
-    entryPageUrl: http://citylens-routes-ui.sandbox
-  onpremise:
-    entryPageUrl: http://platform.sandbox
   resources:
     requests:
       cpu: 100m

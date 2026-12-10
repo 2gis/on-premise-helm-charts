@@ -1,11 +1,5 @@
-# api:
-#   pod:
-    # replicas: see chart defaults
-    # replicaCount: 1
-
-assetPreparer:
-  enabled: false
-
-resource:
-  requests:
-    memory: 2000Mi
+api:
+  pod:
+    resources:
+      requests:
+        memory: 2000Mi

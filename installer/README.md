@@ -211,7 +211,7 @@ Elasticsearch, ClickHouse, Cassandra.
 `<HELMFILE_VALUES>/values/<группа>/<сервис>/<env>.secrets.yaml`:
 
 ```yaml
-# <HELMFILE_VALUES>/values/core/styles/sandbox.secrets.yaml
+# пример: <HELMFILE_VALUES>/values/<группа>/<сервис>/<env>.secrets.yaml
 postgres:
   host: postgresql
   port: 5432
@@ -344,6 +344,12 @@ helmfile -e <env> -f $HELMFILE_VALUES/deploy/<env>.yaml.gotmpl apply --selector 
 
 > `needs` резолвится только внутри одного state; между файлами (даже в одной
 > директории) он не работает. Для межсервисного порядка используйте треки.
+>
+> Барьеры упорядочивают **применение**, но не перерендеривают environment-values:
+> значения окружения (например, ключ партнёра) фиксируются при построении state,
+> до начала применения. Если релиз-хук меняет их по ходу прогона, читающий их
+> релиз в этом же вызове получит устаревшее значение - ставьте его отдельным
+> вызовом (пример - sandbox-профиль, шаг 5 из README).
 
 Рекомендуемая схема - **слои и треки**. Слой = директория дорожек; слой N+1
 стартует после готовности слоя N; дорожки внутри слоя параллельны. Дорожка -
@@ -566,6 +572,9 @@ kubernetes-ready пример API-платформы (infra + core + api-platfor
 Команды выполняются из корня репозитория. Переменные `HELMFILE_BASE`/`HELMFILE_VALUES`
 не нужны: без них helmfile и скрипты используют дефолт - `installer/helmfile/example`.
 
+> Все шаги ниже одной командой: `installer/scripts/sandbox-up.sh` (повторный запуск на готовом
+> кластере - с `--skip-kind`, без повторной загрузки артефактов - с `--skip-pull`).
+
 1. **Заполните и зашифруйте секреты** - лицензионный ключ (`# sandbox-todo`) в
    `installer/helmfile/example/environments/sandbox.secrets.yaml` (`license.key`) и
    `installer/helmfile/example/dgctl/dgctl-config-sandbox.yaml` (`key`), затем зашифруйте
@@ -611,16 +620,14 @@ kubernetes-ready пример API-платформы (infra + core + api-platfor
        ```
        Скрипт пушит образы 2GIS в `kind-registry:5000` и генерирует `auto_values/` -
        номера манифестов последнего pull; это дефолт для сервисов, коммитится как актуальный.
+       Первый pull занимает заметное время (несколько ГБ данных, ~15 минут на локальном
+       кластере); повторный запуск идемпотентен - уже загруженные образы и файлы пропускаются.
        Подробнее: [Fetch Installation Artifacts](https://docs.2gis.com/on-premise-api-platform/installation#fetch-artifacts).
 
        > Про фиксацию/переключение манифестов (закрепить конкретный набор или откатиться) -
        > см. шаг 4 раздела [Подготовка конфигурации](#подготовка-конфигурации).
 
-5. **Развёртывание core** (License, Platform ID, Keys, Platform Manager) - образы из `kind-registry:5000`:
-   ```bash
-   helmfile -e sandbox -f installer/helmfile/example/deploy/sandbox.yaml.gotmpl sync \
-     --selector group=core
-   ```
+5. **Развёртывание core** (License, Platform ID, Keys, Platform Manager) - образы из `kind-registry:5000`.
    - Platform ID: realms импортируются автоматически при старте контейнера, `--import-realm` (чарт - `charts/platform-id/realms/`);
    - Keys: bootstrap Job создаёт дефолтного партнёра, подписку и API-ключ, а `postsync`-хук
      (`installer/scripts/create_sandbox_key.sh`) забирает ключ из логов Job и сохраняет его в sandbox values;
@@ -633,6 +640,25 @@ kubernetes-ready пример API-платформы (infra + core + api-platfor
      ./installer/dgctl/pull.sh dgctl-config-sandbox.yaml -l
      ```
      и повторите деплой.
+
+   Двумя фазами: ключ партнёра создаёт `postsync`-хук релиза `keys`, а helmfile рендерит значения
+   всех релизов до начала применения - поэтому `platform` ставится отдельным вызовом, уже после
+   того как хук записал ключ в secrets.
+
+   **5.1. License, Platform ID, Keys:**
+   ```bash
+   helmfile -e sandbox -f installer/helmfile/example/deploy/sandbox.yaml.gotmpl sync \
+     --selector 'group=core,service!=platform'
+   ```
+
+   **5.2. Platform Manager:**
+   ```bash
+   helmfile -e sandbox -f installer/helmfile/example/deploy/sandbox.yaml.gotmpl sync \
+     --selector service=platform
+   ```
+
+   > Если `platform` поставить в одном прогоне с `keys`, он получит плейсхолдер или ключ
+   > предыдущей установки - в Platform Manager будет «Your MapGL key is invalid».
 
 6. **Развёртывание API-платформы** (search, tiles, catalog, navi, mapgl, …):
    ```bash
@@ -653,6 +679,35 @@ kubernetes-ready пример API-платформы (infra + core + api-platfor
    ```
    Проверка работоспособности - по спискам "Проверьте работоспособность" в разделах выше:
    [1. Базовые сервисы (Core)](#1-базовые-сервисы-core) и [2. API-платформа](#2-api-платформа).
+
+### Включение дополнительных сервисов {#sandbox-optional}
+
+Минимальный профиль - 20 релизов. Остальные сервисы перечислены в `deploy/sandbox.yaml.gotmpl`
+закомментированными строками, значения для них уже лежат в `example/values/**/sandbox*`.
+Одного раскомментирования пути достаточно не всегда:
+
+| Сервис | Что нужно кроме пути | Проверено на 2.14.0/2.62.0 |
+| --- | --- | --- |
+| `styles`, `navi-restrictions` | ничего | поды 1/1 |
+| `traffic-proxy` (пробки) | `proxyMode: map` или `full` в `environments/sandbox.yaml.gotmpl`: при `none` (дефолт) релизы `traffic-proxy-*` не создаются вовсе. `mapgl` получает адрес прокси сам | `traffic-proxy-map` 1/1, `MAPGL_TRAFFICSERVER` |
+| `stat-receiver`, `stat-api` | `kafka` (3 контроллера) и `clickhouse` из раздела infra; +~1,5 GB RAM | поды 1/1 |
+| DMA: async-релизы `navi-back`/`navi-attractor` и `navi-async-matrix` | правило в `values/api-platform/navi-rules/sandbox-rules-dma.yaml.gotmpl` (по умолчанию `rules: []`) и бакет `<namespace>-navi-async` в S3: `dgctl pull` создаёт бакеты только для сервисов своего релиза, async-сервисов в нём нет | 4 пода, `/healthcheck` 200 |
+
+Порядок: правка `deploy/sandbox.yaml.gotmpl` (и значений окружения) → повторный `helmfile apply`
+по затронутой группе (`group=infra` для kafka/clickhouse, `group=core` для styles,
+`group=api-platform` для остальных) → `kubectl -n sandbox get pods`.
+
+Пример для пробок:
+
+```bash
+# environments/sandbox.yaml.gotmpl
+proxyMode: map
+
+# deploy/sandbox.yaml.gotmpl - раскомментируйте traffic-proxy.yaml.gotmpl
+helmfile -e sandbox -f installer/helmfile/example/deploy/sandbox.yaml.gotmpl apply \
+  --selector group=api-platform \
+  --diff-args --skip-schema-validation --sync-args --skip-schema-validation
+```
 
 Окружение предназначено для проверки конфигураций; для реальной установки используйте `staging`.
 
@@ -739,6 +794,10 @@ helmfile -e <env> -f $HELMFILE_VALUES/deploy/<env>.yaml.gotmpl apply --selector 
 **navi-attractor** (async-релизы) берут values из:
 - `values/api-platform/navi-attractor/{{ $.Environment.Name }}.yaml` - общие параметры (ресурсы и т.д.)
 - `values/api-platform/navi-attractor/{{ $.Environment.Name }}-async.yaml` - настройки подключения к Kafka и S3
+
+Если параметры секретные, те же ключи кладутся в secrets-маршрут - `{{ $.Environment.Name }}-async.secrets.yaml`
+(так сделано в staging). В sandbox файл `sandbox-rules-dma.yaml.gotmpl` существует с `rules: []`,
+поэтому async-сервисы не создаются; чтобы включить - добавьте правило туда.
 
 Настройки Kafka для сервиса navi-async-matrix задаются отдельно в `values/api-platform/navi-async-matrix/{{ $.Environment.Name }}.yaml`
 

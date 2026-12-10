@@ -39,7 +39,7 @@ releases:
 {{- if isFile $f2 }}
 {{- tpl (readFile $f2) . | fromYaml | toYaml | nindent 6 }}
 {{- end }}
-{{- $secretsPath := printf "%s/values/api-platform/traffic-proxy/map/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
+{{- $secretsPath := printf "%s/values/api-platform/traffic-proxy/navi/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $secretsPath }}
     secrets:
       - {{ $secretsPath }}
@@ -79,14 +79,14 @@ releases:
 {{- end }}
       - {{ .Values.basePath }}/values/api-platform/traffic-proxy-map.yaml.gotmpl
 {{- $dep := printf "%s/values/api-platform/traffic-proxy/map/_common.yaml.gotmpl" .Values.valuesPath -}}
+{{- $vp2 := printf "%s/values/api-platform/traffic-proxy/map/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- $secretsPath2 := printf "%s/values/api-platform/traffic-proxy/map/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $dep }}
       - {{ $dep }}
 {{- end }}
-{{- $vp2 := printf "%s/values/api-platform/traffic-proxy/map/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $vp2 }}
       - {{ $vp2 }}
 {{- end }}
-{{- $secretsPath2 := printf "%s/values/api-platform/traffic-proxy/navi/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
     set:
 {{- $f := printf "%s/values/api-platform/traffic-proxy/_common.set.yaml.gotmpl" .Values.valuesPath -}}
 {{- if isFile $f }}
