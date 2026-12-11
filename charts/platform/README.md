@@ -6,6 +6,8 @@ To learn more about configuration, architecture, and requirements, see the offic
 * [On-Premise API Platform Overview](https://docs.2gis.com/en/on-premise-api-platform/overview/summary)
 * [Platform Manager Documentation](https://docs.2gis.com/en/on-premise-api-platform/architecture/platform)
 
+When `customCAs.bundle` is set, the chart mounts the bundle at `/usr/local/share/ca-certificates/custom-ca.crt` and sets `NODE_EXTRA_CA_CERTS` for the Platform Manager container. Only provide public CA certificates.
+
 ## Values
 
 ### Docker Registry settings
@@ -17,11 +19,9 @@ To learn more about configuration, architecture, and requirements, see the offic
 
 ### Custom Certificate Authority
 
-| Name               | Description                                               | Value |
-| ------------------ | --------------------------------------------------------- | ----- |
+| Name               | Description                                                    | Value |
+| ------------------ | -------------------------------------------------------------- | ----- |
 | `customCAs.bundle` | Additional CA certificates in PEM format for Platform Manager. | `""`  |
-
-When set, the chart mounts the bundle at `/usr/local/share/ca-certificates/custom-ca.crt` and sets `NODE_EXTRA_CA_CERTS` for the Platform Manager container. Only provide public CA certificates.
 
 ### Common settings
 
