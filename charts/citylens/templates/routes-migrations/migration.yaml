@@ -96,9 +96,9 @@ spec:
                   key: busConfigSaslPassword
                   name: {{ include "citylens.routes.migration.name" . }}-secret
             - name: BusConfig__SecurityInformation__SaslMechanism
-              value: {{ .Values.routes.worker.busConfig.securityInformation.saslMechanism | quote }}
+              value: {{ $.Values.kafka.saslMechanism | quote }}
             - name: BusConfig__SecurityInformation__SecurityProtocol
-              value: {{ .Values.routes.worker.busConfig.securityInformation.securityProtocol | quote }}
+              value: {{ $.Values.kafka.securityProtocol | quote }}
 
             - name: BusConfig__Consumers__AppEvents__Topic
               value: {{ .Values.kafka.topics.tracks | quote }}

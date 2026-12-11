@@ -573,7 +573,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | Name                          | Description  | Value                                 |
 | ----------------------------- | ------------ | ------------------------------------- |
 | `routes.api.image.repository` | Repository.  | `2gis-on-premise/citylens-routes-api` |
-| `routes.api.image.tag`        | Tag.         | `2.1.6`                               |
+| `routes.api.image.tag`        | Tag.         | `3.1.0`                               |
 | `routes.api.image.pullPolicy` | Pull Policy. | `IfNotPresent`                        |
 
 ### Resources settings
@@ -668,7 +668,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | Name                             | Description  | Value                                     |
 | -------------------------------- | ------------ | ----------------------------------------- |
 | `routes.worker.image.repository` | Repository.  | `2gis-on-premise/citylens-worker-service` |
-| `routes.worker.image.tag`        | Tag.         | `2.1.6`                                   |
+| `routes.worker.image.tag`        | Tag.         | `3.1.0`                                   |
 | `routes.worker.image.pullPolicy` | Pull Policy. | `IfNotPresent`                            |
 
 ### Resources settings
@@ -689,6 +689,29 @@ To learn more about configuration, architecture, and requirements, see the offic
 | `routes.worker.pdb.enabled`        | If PDB is enabled for the service.                   | `true` |
 | `routes.worker.pdb.minAvailable`   | How many pods must be available after the eviction.  | `""`   |
 | `routes.worker.pdb.maxUnavailable` | How many pods can be unavailable after the eviction. | `1`    |
+
+### Kubernetes [Horizontal Pod Autoscaling](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) settings
+
+| Name                                                    | Description                                                                                                                                                          | Value   |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `routes.worker.hpa.enabled`                             | If HPA is enabled for the service.                                                                                                                                   | `false` |
+| `routes.worker.hpa.minReplicas`                         | Lower limit for the number of replicas to which the autoscaler can scale down.                                                                                       | `1`     |
+| `routes.worker.hpa.maxReplicas`                         | Upper limit for the number of replicas to which the autoscaler can scale up.                                                                                         | `1`     |
+| `routes.worker.hpa.scaleDownStabilizationWindowSeconds` | Scale-down window.                                                                                                                                                   | `""`    |
+| `routes.worker.hpa.scaleUpStabilizationWindowSeconds`   | Scale-up window.                                                                                                                                                     | `""`    |
+| `routes.worker.hpa.targetCPUUtilizationPercentage`      | Target average CPU utilization (represented as a percentage of requested CPU) over all the pods; if not specified the default autoscaling policy will be used.       | `50`    |
+| `routes.worker.hpa.targetMemoryUtilizationPercentage`   | Target average memory utilization (represented as a percentage of requested memory) over all the pods; if not specified the default autoscaling policy will be used. | `""`    |
+
+### Kubernetes [Vertical Pod Autoscaling](https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/README.md) settings
+
+| Name                                  | Description                                                                                                  | Value   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------- |
+| `routes.worker.vpa.enabled`           | If VPA is enabled for the service.                                                                           | `false` |
+| `routes.worker.vpa.updateMode`        | VPA [update mode](https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler#quick-start). | `Auto`  |
+| `routes.worker.vpa.minAllowed.cpu`    | Lower limit for the number of CPUs to which the autoscaler can scale down.                                   | `100m`  |
+| `routes.worker.vpa.minAllowed.memory` | Lower limit for the RAM size to which the autoscaler can scale down.                                         | `128Mi` |
+| `routes.worker.vpa.maxAllowed.cpu`    | Upper limit for the number of CPUs to which the autoscaler can scale up.                                     | `1`     |
+| `routes.worker.vpa.maxAllowed.memory` | Upper limit for the RAM size to which the autoscaler can scale up.                                           | `512Mi` |
 
 ### Metadata settings
 
@@ -714,17 +737,14 @@ To learn more about configuration, architecture, and requirements, see the offic
 
 ### Kafka Bus configuration settings. Based on Kafka values
 
-| Name                                                           | Description                                                                                                                                                  | Value           |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
-| `routes.worker.busConfig`                                      | Bus configuration                                                                                                                                            |                 |
-| `routes.worker.busConfig.securityInformation`                  | SecurityInformation for the bus configuration                                                                                                                |                 |
-| `routes.worker.busConfig.securityInformation.saslMechanism`    | Authentication mechanism when security_protocol is configured. Valid values are: Gssapi, Plain, ScramSha256, ScramSha512, OAuthBearer. Default: ScramSha512. | `ScramSha512`   |
-| `routes.worker.busConfig.securityInformation.securityProtocol` | Valid values are: Plaintext, Ssl, SaslPlaintext, SaslSsl. Default: SaslPlaintext.                                                                            | `SaslPlaintext` |
-| `routes.worker.busConfig.consumers`                            | Consumers for the bus configuration.                                                                                                                         |                 |
-| `routes.worker.busConfig.consumers.appEvents`                  | App events for the consumers.                                                                                                                                |                 |
-| `routes.worker.busConfig.consumers.appEvents.groupId`          | The group ID for the app events. **Required**                                                                                                                | `""`            |
-| `routes.worker.busConfig.consumers.appEvents.bufferSize`       | The buffer size for the app events.                                                                                                                          | `100`           |
-| `routes.worker.busConfig.consumers.appEvents.workersCount`     | The workers count for the app events.                                                                                                                        | `10`            |
+| Name                                                       | Description                                   | Value |
+| ---------------------------------------------------------- | --------------------------------------------- | ----- |
+| `routes.worker.busConfig`                                  | Bus configuration                             |       |
+| `routes.worker.busConfig.consumers`                        | Consumers for the bus configuration.          |       |
+| `routes.worker.busConfig.consumers.appEvents`              | App events for the consumers.                 |       |
+| `routes.worker.busConfig.consumers.appEvents.groupId`      | The group ID for the app events. **Required** | `""`  |
+| `routes.worker.busConfig.consumers.appEvents.bufferSize`   | The buffer size for the app events.           | `100` |
+| `routes.worker.busConfig.consumers.appEvents.workersCount` | The workers count for the app events.         | `10`  |
 
 ### Citylens RealtimeData API
 
@@ -734,7 +754,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | Name                                      | Description  | Value                                        |
 | ----------------------------------------- | ------------ | -------------------------------------------- |
 | `routes.realtimeDataApi.image.repository` | Repository.  | `2gis-on-premise/citylens-realtime-data-api` |
-| `routes.realtimeDataApi.image.tag`        | Tag.         | `2.1.6`                                      |
+| `routes.realtimeDataApi.image.tag`        | Tag.         | `3.1.0`                                      |
 | `routes.realtimeDataApi.image.pullPolicy` | Pull Policy. | `IfNotPresent`                               |
 
 ### Resources settings
@@ -818,26 +838,33 @@ To learn more about configuration, architecture, and requirements, see the offic
 
 ### Citylens routes feature switcher settings.
 
-| Name                                   | Description                                                                                                                        | Value   |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `routes.features.authorizationEnabled` | Enables user authentication and authorization. When disabled, the system runs with hardcoded default user.                         | `true`  |
-| `routes.features.tasksAssetEnabled`    | Enables sending route task data (planned/completed) to the PRO platform as dynamic assets. Requires valid PRO token and asset IDs. | `false` |
+| Name                                                  | Description                                                                                                                        | Value   |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `routes.features.authorizationEnabled`                | Enables user authentication and authorization. When disabled, the system runs with hardcoded default user.                         | `true`  |
+| `routes.features.coverageRatioEnabled`                | Enables sending coverage ratio data to the PRO.                                                                                    | `true`  |
+| `routes.features.tasksAssetEnabled`                   | Enables sending route task data (planned/completed) to the PRO platform as dynamic assets. Requires valid PRO token and asset IDs. | `false` |
+| `routes.features.mapMatchingEnabled`                  | Enables map matching flow.                                                                                                         | `false` |
+| `routes.features.mapMatchingNavigationBuilderEnabled` | Enables building navigation with map matching.                                                                                     | `false` |
 
 ### Citylens routes PRO assets configs.
 
-| Name                                              | Description                             | Value                               |
-| ------------------------------------------------- | --------------------------------------- | ----------------------------------- |
-| `routes.tasksAssetSettings.systemAccessToken`     | Route task asset token.                 | `""`                                |
-| `routes.tasksAssetSettings.plannedTasksAssetId`   | Identity to planned route task asset.   | `user_dyn_citylens_planned_tasks`   |
-| `routes.tasksAssetSettings.completedTasksAssetId` | Identity to completed route task asset. | `user_dyn_citylens_completed_tasks` |
+| Name                                                    | Description                                    | Value                               |
+| ------------------------------------------------------- | ---------------------------------------------- | ----------------------------------- |
+| `routes.tasksAssetSettings.systemAccessToken`           | Route task asset token.                        | `""`                                |
+| `routes.tasksAssetSettings.plannedTasksAssetId`         | Identity to planned route task asset.          | `user_dyn_citylens_planned_tasks`   |
+| `routes.tasksAssetSettings.completedTasksAssetId`       | Identity to completed route task asset.        | `user_dyn_citylens_completed_tasks` |
+| `routes.tasksAssetSettings.maxBatchSizeBytes`           | Count of bytes in one request body.            | `1048576`                           |
+| `routes.tasksAssetSettings.routeTaskBatchSize`          | Count of data in one request body.             | `100`                               |
+| `routes.tasksAssetSettings.routeTaskJobIntervalMinutes` | Interval between checking and sending batches. | `10`                                |
 
 ### Citylens routes admin configs
 
-| Name                                       | Description                                                                                                                           | Value |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| `routes.adminCredentials.username`         | Admin panel login. **Required**                                                                                                       | `""`  |
-| `routes.adminCredentials.password`         | Admin panel password. Use a strong, randomly generated value. **Required**                                                            | `""`  |
-| `routes.adminCredentials.cookieSigningKey` | Secret key used to sign authentication cookies (HMAC-SHA256). Must be at least 32 characters of high-entropy randomness. **Required** | `""`  |
+| Name                                       | Description                                                                                                                           | Value  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `routes.adminCredentials.username`         | Admin panel login. **Required**                                                                                                       | `""`   |
+| `routes.adminCredentials.password`         | Admin panel password. Use a strong, randomly generated value. **Required**                                                            | `""`   |
+| `routes.adminCredentials.cookieSigningKey` | Secret key used to sign authentication cookies (HMAC-SHA256). Must be at least 32 characters of high-entropy randomness. **Required** | `""`   |
+| `routes.adminCredentials.secureCookie`     | Restricts the admin auth cookie to HTTPS-only transmission. Disable only for local HTTP development. **Required**                     | `true` |
 
 ### Citylens routes endpoints without user authorization. Use for internal usages. (Guid)
 
