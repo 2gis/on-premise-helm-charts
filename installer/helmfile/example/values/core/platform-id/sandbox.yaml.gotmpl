@@ -1,11 +1,15 @@
 # Platform ID override for the `sandbox` (kind) environment.
-replicaCount: 1
 
 tls:
   enabled: false
 
 production: false
 httpEnabled: true
+
+# При replicaCount > 1 включите sticky-сессии, иначе авторизация будет
+# теряться между репликами Keycloak: либо аннотации ingress
+# (nginx.ingress.kubernetes.io/affinity: cookie + session-cookie-*),
+# либо chart-native `service.sessionAffinity: ClientIP`.
 
 resources:
   requests:

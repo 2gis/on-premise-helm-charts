@@ -5,7 +5,7 @@ bases:
 ---
 releases:
   {{- if has (lower .Values.proxyMode) (list "navi" "full") }}
-  - name: traffic-proxy-navi
+  - name: {{ .Values.releasePrefix }}traffic-proxy-navi
     chart: {{ .Values.chartLocation }}/traffic-proxy
     namespace: {{ .Values.namespace }}
     version: {{ .Values.versionPlatform }}
@@ -13,15 +13,34 @@ releases:
     kubeContext: {{ .Values.kubeContext }}
     labels:
       group: api-platform
-      service: traffic-proxy
+      service: traffic-proxy-navi
+      family: traffic-proxy
     values:
       - {{ .Values.basePath }}/values/dgctl.yaml.gotmpl
+      - {{ .Values.basePath }}/values/ingressAnnotations.yaml.gotmpl
+{{- $vpAnnNavi := printf "%s/values/ingressAnnotations/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $vpAnnNavi }}
+      - {{ $vpAnnNavi }}
+{{- end }}
       - {{ .Values.basePath }}/values/api-platform/traffic-proxy-navi.yaml.gotmpl
+{{- $dep := printf "%s/values/api-platform/traffic-proxy/navi/_common.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $dep }}
+      - {{ $dep }}
+{{- end }}
 {{- $vp1 := printf "%s/values/api-platform/traffic-proxy/navi/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $vp1 }}
       - {{ $vp1 }}
 {{- end }}
-{{- $secretsPath := printf "%s/values/api-platform/traffic-proxy/map/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
+    set:
+{{- $f := printf "%s/values/api-platform/traffic-proxy/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $f }}
+{{- tpl (readFile $f) . | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/api-platform/traffic-proxy/%s.set.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $f2 }}
+{{- tpl (readFile $f2) . | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $secretsPath := printf "%s/values/api-platform/traffic-proxy/navi/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $secretsPath }}
     secrets:
       - {{ $secretsPath }}
@@ -43,7 +62,7 @@ releases:
   {{- end }}
 
   {{- if has (lower .Values.proxyMode) (list "map" "full") }}
-  - name: traffic-proxy-map
+  - name: {{ .Values.releasePrefix }}traffic-proxy-map
     chart: {{ .Values.chartLocation }}/traffic-proxy
     namespace: {{ .Values.namespace }}
     version: {{ .Values.versionPlatform }}
@@ -52,14 +71,33 @@ releases:
     labels:
       group: api-platform
       service: traffic-proxy-map
+      family: traffic-proxy
     values:
       - {{ .Values.basePath }}/values/dgctl.yaml.gotmpl
+      - {{ .Values.basePath }}/values/ingressAnnotations.yaml.gotmpl
+{{- $vpAnnMap := printf "%s/values/ingressAnnotations/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $vpAnnMap }}
+      - {{ $vpAnnMap }}
+{{- end }}
       - {{ .Values.basePath }}/values/api-platform/traffic-proxy-map.yaml.gotmpl
+{{- $dep := printf "%s/values/api-platform/traffic-proxy/map/_common.yaml.gotmpl" .Values.valuesPath -}}
 {{- $vp2 := printf "%s/values/api-platform/traffic-proxy/map/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- $secretsPath2 := printf "%s/values/api-platform/traffic-proxy/map/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $dep }}
+      - {{ $dep }}
+{{- end }}
 {{- if isFile $vp2 }}
       - {{ $vp2 }}
 {{- end }}
-{{- $secretsPath2 := printf "%s/values/api-platform/traffic-proxy/navi/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
+    set:
+{{- $f := printf "%s/values/api-platform/traffic-proxy/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $f }}
+{{- tpl (readFile $f) . | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/api-platform/traffic-proxy/%s.set.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $f2 }}
+{{- tpl (readFile $f2) . | fromYaml | toYaml | nindent 6 }}
+{{- end }}
 {{- if isFile $secretsPath2 }}
     secrets:
       - {{ $secretsPath2 }}

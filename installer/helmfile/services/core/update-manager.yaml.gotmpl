@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: update-manager
+  - name: {{ .Values.releasePrefix }}update-manager
     chart: {{ .Values.chartLocation }}/update-manager
     version: {{ .Values.versionCore }}
     namespace: {{ .Values.namespace }}
@@ -15,9 +15,22 @@ releases:
     values:
       - {{ .Values.basePath }}/values/dgctl.yaml.gotmpl
       - {{ .Values.basePath }}/values/core/update-manager.yaml.gotmpl
+{{- $dep := printf "%s/values/core/update-manager/_common.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $dep }}
+      - {{ $dep }}
+{{- end }}
 {{- $vp := printf "%s/values/core/update-manager/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $vp }}
       - {{ $vp }}
+{{- end }}
+    set:
+{{- $f := printf "%s/values/core/update-manager/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $f }}
+{{- tpl (readFile $f) . | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/core/update-manager/%s.set.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $f2 }}
+{{- tpl (readFile $f2) . | fromYaml | toYaml | nindent 6 }}
 {{- end }}
 {{- $secretsPath := printf "%s/values/core/update-manager/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $secretsPath }}

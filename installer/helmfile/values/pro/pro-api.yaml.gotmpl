@@ -1,14 +1,14 @@
 {{- $protocol := ternary "https" "http" .Values.ingressTls }}
 catalog:
-  url: 'http://catalog-api'
+  url: 'http://{{ .Values.releasePrefix }}catalog-api'
   key: '{{ .Values.key }}'
 
 navi:
-  url: 'http://navi-front'
+  url: 'http://{{ .Values.releasePrefix }}navi-front'
   key: '{{ .Values.key }}'
 
 search:
-  url: 'http://search-api'
+  url: 'http://{{ .Values.releasePrefix }}search-api'
 
 license:
   url: 'https://license'
@@ -21,7 +21,6 @@ s3:
   resourcesBucket: '{{ .Environment.Name }}-pro-resources'
 
 assetImporter:
-  enabled: true          # cronjob
   startOnDeploy: true    # deploy hook (job)
   settings:
     maxParallelJobs: 3
@@ -76,7 +75,6 @@ api:
 
 permissions:
   settings:
-    enabled: true
     auth:
       apiKey: {{ .Values.key }}
       uiRequiredRoles:
@@ -86,7 +84,6 @@ permissions:
       openProUi: true
       assets: ['*']
       territories: ['*']
-      analytics: ['*']
       addUserAssets:
         allow: true
         quantity: 1000

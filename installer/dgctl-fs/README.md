@@ -55,7 +55,7 @@ mkdir values
 Конфиги расположены в `installer/helmfile/example/dgctl/`:
 `dgctl-config-fs.yaml` (хост с интернетом) и `dgctl-config-s3.yaml` (закрытый контур).
 Заполните учётные данные, укажите s3 и registry в СВОЕЙ копии репозитория,
-зашифровав вашим sops-ключом (см. `installer/README.md`, раздел "Секреты").
+зашифровав вашим sops-ключом (см. [installer/docs/secrets.md](../docs/secrets.md)).
 
 Скрипты берут конфиг из `$HELMFILE_VALUES/dgctl/` (если `HELMFILE_VALUES` не задан -
 репозиторный `example`); путь можно передать первым аргументом.

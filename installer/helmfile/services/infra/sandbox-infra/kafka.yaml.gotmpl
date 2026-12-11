@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: kafka
+  - name: {{ .Values.releasePrefix }}kafka
     chart: {{ .Values.chartLocationBitnami }}/kafka
     version: 31.5.0
     namespace: {{ .Values.namespace  }}
@@ -18,9 +18,22 @@ releases:
       service: kafka
     values:
       - {{ .Values.basePath }}/values/infra/kafka.yaml.gotmpl
+{{- $dep := printf "%s/values/infra/kafka/_common.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $dep }}
+      - {{ $dep }}
+{{- end }}
 {{- $vp1 := printf "%s/values/infra/kafka/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $vp1 }}
       - {{ $vp1 }}
+{{- end }}
+    set:
+{{- $f := printf "%s/values/infra/kafka/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $f }}
+{{- tpl (readFile $f) . | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/infra/kafka/%s.set.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $f2 }}
+{{- tpl (readFile $f2) . | fromYaml | toYaml | nindent 6 }}
 {{- end }}
 {{- $secretsPath := printf "%s/values/infra/kafka/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $secretsPath }}

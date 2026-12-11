@@ -1,24 +1,26 @@
-replicaCount: 1
-
-resources:
-  limits:
-    cpu: 100m
-    memory: 256Mi
-  requests:
-    cpu: 50m
-    memory: 32Mi
 
 proxy:
   host: https://datagateway.api.2gis.com
   locationDG: true
   licenseKey: {{ .Values.license.key }}
-  log:
-    errorLog:
-      level: error # Allowed values: `debug`, `info`, `notice`, `warn`, `error`, `crit`, `alert`, `emerg`.
-
 ingress:
   enabled: false
   className: {{ .Values.ingressClassName }}
+  annotations:
+  {{- if eq .Values.ingressController "nginx" }}
+    {{- $annotations := pick .Values.ingressAnnotations.nginx "cors" -}}
+    {{- $result := dict -}}
+    {{- range $_, $value := $annotations }}
+      {{- $result = merge $result $value -}}
+    {{- end }}
+    {{- $result | toYaml | nindent 4 }}
+  {{- else if eq .Values.ingressController "traefik" }}
+    {{- $annotations := pick .Values.ingressAnnotations.traefik "cors" -}}
+    {{- $middlewares := join "," (sortAlpha (values $annotations)) -}}
+    {{- dict "traefik.ingress.kubernetes.io/router.middlewares" $middlewares | toYaml | nindent 4 }}
+  {{- else }}
+    {}
+  {{- end }}
   hosts:
   - host: {{ .Values.trafficProxyNaviIngress }}
     paths:

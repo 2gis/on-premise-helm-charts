@@ -1,6 +1,5 @@
-replicaCount: 1
 
-naviCastleHost: navi-castle
+naviCastleHost: {{ .Values.releasePrefix }}navi-castle
 
 api:
   key: {{ .Values.key }}
@@ -27,18 +26,3 @@ cron:
   schedule: '1 * * * *'
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
-  resources:
-    limits:
-      cpu: 250m
-      memory: 256Mi
-    requests:
-      cpu: 50m
-      memory: 64Mi
-
-resources:
-  limits:
-    cpu: 250m
-    memory: 256Mi
-  requests:
-    cpu: 50m
-    memory: 64Mi

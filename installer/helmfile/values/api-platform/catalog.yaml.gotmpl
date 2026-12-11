@@ -1,21 +1,13 @@
 search:
-  url: http://search-api
+  url: http://{{ .Values.releasePrefix }}search-api
 
 keys:
-  url: http://keys-service-api
+  url: http://{{ .Values.releasePrefix }}keys-service-api
 
 license:
   url: https://license
 
 api:
-  logLevel: info
-  resources:
-    limits:
-      cpu: "1"
-      memory: 4Gi
-    requests:
-      cpu: 100m
-      memory: 2Gi
   ingress:
     enabled: true
     className: {{ .Values.ingressClassName }}

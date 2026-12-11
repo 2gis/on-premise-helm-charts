@@ -4,10 +4,6 @@ api:
   publicHost: '{{ .Values.rasterJsApiIngress }}'
   protocol: '{{ $protocol }}'
   tileServerUrl: '{{ $protocol }}://{{ .Values.tilesRasterIngress }}'
-  trafficTileServerUrl: '' # необходим отдельный прокси до растровых пробок
-  {{- $traffic := ternary (printf "%s://%s" $protocol .Values.trafficProxyMapIngress) "" (has (lower .Values.proxyMode) (list "map" "full")) }}
-  trafficTimestampServerUrl: '{{ $traffic }}'
-  trafficScoreServerUrl: '{{ $traffic }}'
   catalogApiServerUrl: '{{ $protocol }}://{{ .Values.catalogIngress }}'
   keyServerUrl: '{{ $protocol }}://{{ .Values.keysApiIngress }}/public/v1/keys/'
   catalogApiKey: '{{ .Values.key }}'
@@ -16,6 +12,21 @@ api:
 ingress:
   enabled: true
   className: {{ .Values.ingressClassName }}
+  annotations:
+  {{- if eq .Values.ingressController "nginx" }}
+    {{- $annotations := pick .Values.ingressAnnotations.nginx "cors" -}}
+    {{- $result := dict -}}
+    {{- range $_, $value := $annotations }}
+      {{- $result = merge $result $value -}}
+    {{- end }}
+    {{- $result | toYaml | nindent 4 }}
+  {{- else if eq .Values.ingressController "traefik" }}
+    {{- $annotations := pick .Values.ingressAnnotations.traefik "cors" -}}
+    {{- $middlewares := join "," (sortAlpha (values $annotations)) -}}
+    {{- dict "traefik.ingress.kubernetes.io/router.middlewares" $middlewares | toYaml | nindent 4 }}
+  {{- else }}
+    {}
+  {{- end }}
   hosts:
   - host: {{ .Values.rasterJsApiIngress }}
     paths:
@@ -27,11 +38,3 @@ ingress:
     - {{ .Values.rasterJsApiIngress }}
     secretName: {{ .Values.tlsSecret }}
   {{- end }}
-
-resources:
-  requests:
-    cpu: 30m
-    memory: 32Mi
-  limits:
-    cpu: 100m
-    memory: 128Mi

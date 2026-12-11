@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: raster-js-api
+  - name: {{ .Values.releasePrefix }}raster-js-api
     chart: {{ .Values.chartLocation }}/raster-js-api
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionPlatform }}
@@ -15,10 +15,28 @@ releases:
       service: raster-js-api
     values:
       - {{ .Values.basePath }}/values/dgctl.yaml.gotmpl
+      - {{ .Values.basePath }}/values/ingressAnnotations.yaml.gotmpl
+{{- $vpAnn := printf "%s/values/ingressAnnotations/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $vpAnn }}
+      - {{ $vpAnn }}
+{{- end }}
       - {{ .Values.basePath }}/values/api-platform/raster-js-api.yaml.gotmpl
+{{- $dep := printf "%s/values/api-platform/raster-js-api/_common.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $dep }}
+      - {{ $dep }}
+{{- end }}
 {{- $vp1 := printf "%s/values/api-platform/raster-js-api/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $vp1 }}
       - {{ $vp1 }}
+{{- end }}
+    set:
+{{- $f := printf "%s/values/api-platform/raster-js-api/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $f }}
+{{- tpl (readFile $f) . | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/api-platform/raster-js-api/%s.set.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $f2 }}
+{{- tpl (readFile $f2) . | fromYaml | toYaml | nindent 6 }}
 {{- end }}
 {{- $secretsPath := printf "%s/values/api-platform/raster-js-api/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $secretsPath }}

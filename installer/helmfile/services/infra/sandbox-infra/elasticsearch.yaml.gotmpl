@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: elasticsearch
+  - name: {{ .Values.releasePrefix }}elasticsearch
     chart: {{ .Values.chartLocationBitnami }}/elasticsearch
     version: 21.6.3
     namespace: {{ .Values.namespace  }}
@@ -18,9 +18,22 @@ releases:
       service: elasticsearch
     values:
       - {{ .Values.basePath }}/values/infra/elasticsearch.yaml.gotmpl
+{{- $dep := printf "%s/values/infra/elasticsearch/_common.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $dep }}
+      - {{ $dep }}
+{{- end }}
 {{- $vp1 := printf "%s/values/infra/elasticsearch/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $vp1 }}
       - {{ $vp1 }}
+{{- end }}
+    set:
+{{- $f := printf "%s/values/infra/elasticsearch/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $f }}
+{{- tpl (readFile $f) . | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/infra/elasticsearch/%s.set.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $f2 }}
+{{- tpl (readFile $f2) . | fromYaml | toYaml | nindent 6 }}
 {{- end }}
 {{- $secretsPath := printf "%s/values/infra/elasticsearch/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $secretsPath }}

@@ -1,0 +1,7 @@
+---
+bases:
+- {{ env "HELMFILE_BASE" | default (printf "%s/installer/helmfile" (env "PWD")) }}/common.yaml.gotmpl
+
+---
+helmfiles:
+- path: {{ .Values.basePath }}/services/api-platform/tiles.yaml.gotmpl

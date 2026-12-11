@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: styles-api
+  - name: {{ .Values.releasePrefix }}styles-api
     chart: {{ .Values.chartLocation }}/styles-api
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionCore }}
@@ -21,9 +21,22 @@ releases:
       - {{ $vp1 }}
 {{- end }}
       - {{ .Values.basePath }}/values/core/styles.yaml.gotmpl
+{{- $dep := printf "%s/values/core/styles/_common.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $dep }}
+      - {{ $dep }}
+{{- end }}
 {{- $vp2 := printf "%s/values/core/styles/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $vp2 }}
       - {{ $vp2 }}
+{{- end }}
+    set:
+{{- $f := printf "%s/values/core/styles/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $f }}
+{{- tpl (readFile $f) . | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/core/styles/%s.set.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $f2 }}
+{{- tpl (readFile $f2) . | fromYaml | toYaml | nindent 6 }}
 {{- end }}
 {{- $secretsPath := printf "%s/values/core/styles/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $secretsPath }}
