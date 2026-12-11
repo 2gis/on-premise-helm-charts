@@ -41,6 +41,8 @@
 - navi-back releases carry a `family: navi-back` label (whole-family selector)
 - traffic-proxy releases carry a `family: traffic-proxy` label (whole-family selector)
 - Documented how to add custom releases outside the installer: `installer/helmfile/example/services/README.md`
+- Documented migration from a manual per-service helm installation to the installer (adopt existing
+  releases in place, no data loss): `installer/docs/migration.md`
 
 ## [2026-12-02]
 
