@@ -15,6 +15,14 @@ To learn more about configuration, architecture, and requirements, see the offic
 | `dgctlDockerRegistry` | Docker Registry endpoint where On-Premise services' images reside. Format: `host:port`. | `""`           |
 | `imagePullPolicy`     | Pull Policy                                                                             | `IfNotPresent` |
 
+### Custom Certificate Authority
+
+| Name               | Description                                               | Value |
+| ------------------ | --------------------------------------------------------- | ----- |
+| `customCAs.bundle` | Additional CA certificates in PEM format for Platform Manager. | `""`  |
+
+When set, the chart mounts the bundle at `/usr/local/share/ca-certificates/custom-ca.crt` and sets `NODE_EXTRA_CA_CERTS` for the Platform Manager container. Only provide public CA certificates.
+
 ### Common settings
 
 | Name                      | Description                                                                                                                                                               | Value |

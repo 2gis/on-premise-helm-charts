@@ -8,6 +8,12 @@ dgctlDockerRegistry: ''
 imagePullPolicy: IfNotPresent
 imagePullSecrets: []
 
+# @section Custom Certificate Authority
+# @param customCAs.bundle Additional CA certificates in PEM format for Platform Manager.
+
+customCAs:
+  bundle: ''
+
 ui:
   # @section Common settings
 
