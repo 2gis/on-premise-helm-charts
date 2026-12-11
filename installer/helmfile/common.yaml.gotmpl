@@ -1,8 +1,21 @@
+{{- $valuesPath := env "HELMFILE_VALUES" | default (printf "%s/installer/helmfile/example" (env "PWD")) }}
+{{- $hdFile := printf "%s/environments/%s.helmdefaults.yaml.gotmpl" $valuesPath .Environment.Name }}
+{{- /* Базовые helmDefaults; переопределяются файлом окружения <env>.helmdefaults.yaml.gotmpl */}}
+{{- $hd := `
+createNamespace: false
+atomic: true
+wait: true
+historyMax: 3
+` | fromYaml }}
+{{- if isFile $hdFile }}
+{{- $hd = mergeOverwrite $hd (tpl (readFile $hdFile) . | fromYaml) }}
+{{- end }}
 helmDefaults:
-  createNamespace: false
-  atomic: true
-  wait: true
-  historyMax: 3
+{{ toYaml $hd | indent 2 }}
+
+# Опциональный файл окружения environments/<env>.helmdefaults.yaml.gotmpl переопределяет
+# helmDefaults (например, forceConflicts: true). Принимает только поля helmDefaults;
+# прочие ключи (environments/values/releases) дадут явную ошибку валидации state.
 
 # repositories:
 # - name: 2gis-on-premise

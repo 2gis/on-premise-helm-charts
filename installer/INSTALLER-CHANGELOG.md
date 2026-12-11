@@ -36,6 +36,8 @@
   ingress hostnames (README, "Префикс ingress-хостов")
 - Ingress `vpn` annotation group (source IP whitelist) can be disabled per environment:
   `ingressVpnEnabled: false` in the env file (default: enabled)
+- Per-environment `helmDefaults` override: optional `environments/<env>.helmdefaults.yaml.gotmpl`
+  (helmDefaults fields only, e.g. `forceConflicts: true`); the sandbox example enables `forceConflicts`
 - Manifest pinning via `dgctlManifests` in the env file, resolved centrally in `values/dgctl.yaml.gotmpl`;
   `dgctlStorage.region` is now read from values (default `US`)
 - navi-back releases carry a `family: navi-back` label (whole-family selector)

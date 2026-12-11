@@ -31,6 +31,12 @@
    ошибкой с указанием ожидаемого пути.
    Секреты окружения - соседний файл `<env>.secrets.yaml` (helm-secrets/sops, опционален).
 
+   **helmDefaults окружения (опционально).** Файл `$HELMFILE_VALUES/environments/<env>.helmdefaults.yaml.gotmpl`
+   переопределяет `helmDefaults` для окружения (например, `forceConflicts: true` - снимает
+   SSA-конфликты владения полями после ручных `kubectl`-патчей). Принимает только поля
+   `helmDefaults`; прочие ключи (`environments`/`values`/`releases`) дадут явную ошибку
+   валидации state. Файла нет - действуют дефолты инсталлятора. Пример: `sandbox.helmdefaults.yaml.gotmpl`.
+
    **Общий слой окружений (опционально).** Файл `$HELMFILE_VALUES/environments/_common.yaml.gotmpl`
    подключается к каждому окружению ПЕРЕД его env-файлом: значения env-файла побеждают (deep-merge).
    Место для значений, одинаковых у всех окружений values-каталога (домен, registry, S3-креды,
