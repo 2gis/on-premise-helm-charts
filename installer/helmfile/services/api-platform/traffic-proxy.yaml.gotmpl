@@ -13,7 +13,8 @@ releases:
     kubeContext: {{ .Values.kubeContext }}
     labels:
       group: api-platform
-      service: traffic-proxy
+      service: traffic-proxy-navi
+      family: traffic-proxy
     values:
       - {{ .Values.basePath }}/values/dgctl.yaml.gotmpl
       - {{ .Values.basePath }}/values/ingressAnnotations.yaml.gotmpl
@@ -70,6 +71,7 @@ releases:
     labels:
       group: api-platform
       service: traffic-proxy-map
+      family: traffic-proxy
     values:
       - {{ .Values.basePath }}/values/dgctl.yaml.gotmpl
       - {{ .Values.basePath }}/values/ingressAnnotations.yaml.gotmpl

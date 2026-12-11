@@ -12,6 +12,10 @@
 #### Breaking changes
 - Environment values files are now a flat map of values: `$HELMFILE_VALUES/environments/<env>.yaml(.gotmpl)`;
   the `environments:/values:` wrapper is no longer supported (migration: unwrap the file)
+- The navi traffic-proxy release selector changed: `service=traffic-proxy` → `service=traffic-proxy-navi`.
+  Migration: `--selector family=traffic-proxy` (both releases) or `--selector service=traffic-proxy-navi`
+  (navi only). Release names, manifests and values are unchanged - no action required for upgrades,
+  except external automation that used the old selector
 
 #### Changes
 - **Parallel deploys via helmfile layers** — layer directories merge into one state (releases
@@ -35,6 +39,7 @@
 - Manifest pinning via `dgctlManifests` in the env file, resolved centrally in `values/dgctl.yaml.gotmpl`;
   `dgctlStorage.region` is now read from values (default `US`)
 - navi-back releases carry a `family: navi-back` label (whole-family selector)
+- traffic-proxy releases carry a `family: traffic-proxy` label (whole-family selector)
 - Documented how to add custom releases outside the installer: `installer/helmfile/example/services/README.md`
 
 ## [2026-12-02]

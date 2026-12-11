@@ -21,7 +21,8 @@ helmfiles:
 # Сбор статистики (необязателен; ClickHouse + Kafka):
 # - path: {{ .Values.basePath }}/services/api-platform/stat-receiver.yaml.gotmpl
 # - path: {{ .Values.basePath }}/services/api-platform/stat-api.yaml.gotmpl
-# Пробки (необязательны, docs). Требуют proxyMode: map|full в environments/sandbox.yaml.gotmpl:
+# Пробки и файлы для навигации (необязательны, docs). Требуют proxyMode в
+# environments/sandbox.yaml.gotmpl: map → traffic-proxy-map, navi → traffic-proxy-navi, full → оба:
 # - path: {{ .Values.basePath }}/services/api-platform/traffic-proxy.yaml.gotmpl
 # Стили (необязательны):
 # - path: {{ .Values.basePath }}/services/core/styles.yaml.gotmpl

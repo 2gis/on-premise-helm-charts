@@ -692,7 +692,7 @@ kubernetes-ready пример API-платформы (infra + core + api-platfor
 | Сервис | Что нужно кроме пути | Проверено на 2.14.0/2.62.0 |
 | --- | --- | --- |
 | `styles`, `navi-restrictions` | ничего | поды 1/1 |
-| `traffic-proxy` (пробки) | `proxyMode: map` или `full` в `environments/sandbox.yaml.gotmpl`: при `none` (дефолт) релизы `traffic-proxy-*` не создаются вовсе. `mapgl` получает адрес прокси сам | `traffic-proxy-map` 1/1, `MAPGL_TRAFFICSERVER` |
+| `traffic-proxy` | релизы создаются по `proxyMode` в `environments/sandbox.yaml.gotmpl` (`none` - дефолт, релизов нет): `map` → `traffic-proxy-map` (пробки для `mapgl`, адрес прокси он получает сам), `navi` → `traffic-proxy-navi` (файлы для навигации: ограничения, скорости, прогнозы), `full` → оба релиза | `traffic-proxy-map` 1/1, `MAPGL_TRAFFICSERVER` |
 | `stat-receiver`, `stat-api` | `kafka` (3 контроллера) и `clickhouse` из раздела infra; +~1,5 GB RAM | поды 1/1 |
 | DMA: async-релизы `navi-back`/`navi-attractor` и `navi-async-matrix` | правило в `values/api-platform/navi-rules/sandbox-rules-dma.yaml.gotmpl` (по умолчанию `rules: []`) и бакет `<namespace>-navi-async` в S3: `dgctl pull` создаёт бакеты только для сервисов своего релиза, async-сервисов в нём нет | 4 пода, `/healthcheck` 200 |
 | `redis` | раскомментировать путь + `keys.redis.enabled: true` (+ `host`/`db`/`password`) в `values/core/keys/<env>.secrets.yaml`; компонент `keys.counter` требует включённый redis - чарт падает с явной ошибкой | - |
