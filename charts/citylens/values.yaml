@@ -1060,7 +1060,7 @@ routes:
 
     image:
       repository: 2gis-on-premise/citylens-routes-api
-      tag: 2.1.6
+      tag: 3.1.0
       pullPolicy: IfNotPresent
 
 # @section Resources settings
@@ -1203,7 +1203,7 @@ routes:
 
     image:
       repository: 2gis-on-premise/citylens-worker-service
-      tag: 2.1.6
+      tag: 3.1.0
       pullPolicy: IfNotPresent
 
 # @section Resources settings
@@ -1233,6 +1233,42 @@ routes:
       enabled: true
       minAvailable: ''
       maxUnavailable: 1
+
+# @section Kubernetes [Horizontal Pod Autoscaling](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/) settings
+# @param routes.worker.hpa.enabled If HPA is enabled for the service.
+# @param routes.worker.hpa.minReplicas Lower limit for the number of replicas to which the autoscaler can scale down.
+# @param routes.worker.hpa.maxReplicas Upper limit for the number of replicas to which the autoscaler can scale up.
+# @param routes.worker.hpa.scaleDownStabilizationWindowSeconds Scale-down window.
+# @param routes.worker.hpa.scaleUpStabilizationWindowSeconds Scale-up window.
+# @param routes.worker.hpa.targetCPUUtilizationPercentage Target average CPU utilization (represented as a percentage of requested CPU) over all the pods; if not specified the default autoscaling policy will be used.
+# @param routes.worker.hpa.targetMemoryUtilizationPercentage Target average memory utilization (represented as a percentage of requested memory) over all the pods; if not specified the default autoscaling policy will be used.
+
+    hpa:
+      enabled: false
+      minReplicas: 1
+      maxReplicas: 1
+      scaleDownStabilizationWindowSeconds: ''
+      scaleUpStabilizationWindowSeconds: ''
+      targetCPUUtilizationPercentage: 50
+      targetMemoryUtilizationPercentage: ''
+
+# @section Kubernetes [Vertical Pod Autoscaling](https://github.com/kubernetes/autoscaler/blob/master/vertical-pod-autoscaler/README.md) settings
+# @param routes.worker.vpa.enabled If VPA is enabled for the service.
+# @param routes.worker.vpa.updateMode VPA [update mode](https://github.com/kubernetes/autoscaler/tree/master/vertical-pod-autoscaler#quick-start).
+# @param routes.worker.vpa.minAllowed.cpu Lower limit for the number of CPUs to which the autoscaler can scale down.
+# @param routes.worker.vpa.minAllowed.memory Lower limit for the RAM size to which the autoscaler can scale down.
+# @param routes.worker.vpa.maxAllowed.cpu Upper limit for the number of CPUs to which the autoscaler can scale up.
+# @param routes.worker.vpa.maxAllowed.memory Upper limit for the RAM size to which the autoscaler can scale up.
+
+    vpa:
+      enabled: false
+      updateMode: Auto
+      minAllowed:
+        cpu: 100m
+        memory: 128Mi
+      maxAllowed:
+        cpu: 1
+        memory: 512Mi
 
 # @section Metadata settings
 # @param routes.worker.annotations Kubernetes [annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/).
@@ -1269,9 +1305,6 @@ routes:
 
 # @section Kafka Bus configuration settings. Based on Kafka values
 # @extra routes.worker.busConfig Bus configuration
-# @extra routes.worker.busConfig.securityInformation SecurityInformation for the bus configuration
-# @param routes.worker.busConfig.securityInformation.saslMechanism Authentication mechanism when security_protocol is configured. Valid values are: Gssapi, Plain, ScramSha256, ScramSha512, OAuthBearer. Default: ScramSha512.
-# @param routes.worker.busConfig.securityInformation.securityProtocol Valid values are: Plaintext, Ssl, SaslPlaintext, SaslSsl. Default: SaslPlaintext.
 # @extra routes.worker.busConfig.consumers Consumers for the bus configuration.
 # @extra routes.worker.busConfig.consumers.appEvents App events for the consumers.
 # @param routes.worker.busConfig.consumers.appEvents.groupId The group ID for the app events. **Required**
@@ -1279,9 +1312,6 @@ routes:
 # @param routes.worker.busConfig.consumers.appEvents.workersCount The workers count for the app events.
 
     busConfig:
-      securityInformation:
-        saslMechanism: ScramSha512
-        securityProtocol: SaslPlaintext
       consumers:
         appEvents:
           groupId: ''
@@ -1299,7 +1329,7 @@ routes:
 
     image:
       repository: 2gis-on-premise/citylens-realtime-data-api
-      tag: 2.1.6
+      tag: 3.1.0
       pullPolicy: IfNotPresent
 
 # @section Resources settings
@@ -1415,50 +1445,56 @@ routes:
 
 # @section Citylens routes feature switcher settings.
 # @param routes.features.authorizationEnabled Enables user authentication and authorization. When disabled, the system runs with hardcoded default user.
+# @param routes.features.coverageRatioEnabled Enables sending coverage ratio data to the PRO.
 # @param routes.features.tasksAssetEnabled Enables sending route task data (planned/completed) to the PRO platform as dynamic assets. Requires valid PRO token and asset IDs.
-# @skip routes.features.oidcMobileAuthorizationEnabled Enables driver authentication and authorization.
-# @skip routes.features.coverageRatioEnabled Enables sending coverage ratio data to the PRO.
-# @skip routes.features.multiTenantEnabled Enables strict data isolation by tenant (company).
-# @skip routes.features.licenseEnabled Enables license by tenant (company).
 # @skip routes.features.areaClusteringEnabled Enables generate tasks by area.
 # @skip routes.features.oneRouteDirectionEnabled Enables one direction way.
 # @skip routes.features.navigationByPointsEnabled Enables create task with navigation by points.
 # @skip routes.features.incidentsEnabled Enables real-time incident reporting.
 # @skip routes.features.driverStatusEnabled Enables real-time driver status reporting.
+# @param routes.features.mapMatchingEnabled Enables map matching flow.
+# @param routes.features.mapMatchingNavigationBuilderEnabled Enables building navigation with map matching.
 
   features:
     authorizationEnabled: true
-    oidcMobileAuthorizationEnabled: true
     coverageRatioEnabled: true
     tasksAssetEnabled: false
-    multiTenantEnabled: false
-    licenseEnabled: false
     areaClusteringEnabled: false
     oneRouteDirectionEnabled: false
     navigationByPointsEnabled: false
     incidentsEnabled: false
     driverStatusEnabled: false
+    mapMatchingEnabled: false
+    mapMatchingNavigationBuilderEnabled: false
 
 # @section Citylens routes PRO assets configs.
 # @param routes.tasksAssetSettings.systemAccessToken Route task asset token.
 # @param routes.tasksAssetSettings.plannedTasksAssetId Identity to planned route task asset.
 # @param routes.tasksAssetSettings.completedTasksAssetId Identity to completed route task asset.
+# @param routes.tasksAssetSettings.maxBatchSizeBytes Count of bytes in one request body.
+# @param routes.tasksAssetSettings.routeTaskBatchSize Count of data in one request body.
+# @param routes.tasksAssetSettings.routeTaskJobIntervalMinutes Interval between checking and sending batches.
 
   tasksAssetSettings:
     systemAccessToken: ''
     plannedTasksAssetId: user_dyn_citylens_planned_tasks
     completedTasksAssetId: user_dyn_citylens_completed_tasks
+    maxBatchSizeBytes: "1048576"
+    routeTaskBatchSize: 100
+    routeTaskJobIntervalMinutes: 10
 
 # @section Citylens routes admin configs
 # Credentials for the internal admin panel (Hangfire dashboard and other protected UI).
 # @param routes.adminCredentials.username Admin panel login. **Required**
 # @param routes.adminCredentials.password Admin panel password. Use a strong, randomly generated value. **Required**
 # @param routes.adminCredentials.cookieSigningKey Secret key used to sign authentication cookies (HMAC-SHA256). Must be at least 32 characters of high-entropy randomness. **Required**
+# @param routes.adminCredentials.secureCookie Restricts the admin auth cookie to HTTPS-only transmission. Disable only for local HTTP development. **Required**
 
   adminCredentials:
     username: ''
     password: ''
     cookieSigningKey: ''
+    secureCookie: true
 
 # @section Citylens routes endpoints without user authorization. Use for internal usages. (Guid)
 # @param routes.endpointInternalApiKey.dataScience Data Science Controller, random string. Example: `4230b288-301e-4ec6-82c6-db6a8a72c2af` **Required**
