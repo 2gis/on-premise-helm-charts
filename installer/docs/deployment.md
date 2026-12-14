@@ -88,9 +88,9 @@ helmfiles:
 | License | Управление лицензиями 2GIS | S3 | - |
 | Keys | Управление API-ключами | PostgreSQL, S3, Redis (опц.), Kafka (опц.) | Platform ID (обязателен: OIDC включён по умолчанию) |
 | Platform ID | Аутентификация пользователей (OIDC) | PostgreSQL | - |
-| Platform Manager | Веб-интерфейс и API-платформа | PostgreSQL, S3, Redis | Platform ID (OIDC) |
-| Styles API | Хранение и отдача стилей карт | S3 | - |
-| Update Manager | Управление обновлениями манифестов | PostgreSQL, S3 | Keys |
+| Platform Manager | Веб-интерфейс управления платформой | - | Platform ID (OIDC), Keys API, License |
+| Styles API (опц.) | Хранение и отдача стилей карт | PostgreSQL, S3 | - |
+| Update Manager (опц.) | Управление обновлениями манифестов | PostgreSQL, S3 | Keys |
 
 Установите группу `core` (keys и platform-id не зависят от лицензии):
 
@@ -145,7 +145,6 @@ helmfile -e <env> -f $HELMFILE_VALUES/deploy/<env>.yaml.gotmpl apply --selector 
 | MapGL JS API | API картографических движков | - | Keys API, Traffic Proxy (опц.) |
 | Tiles API | Тайловый сервер | S3, Cassandra | License, Keys API, Stat Receiver (опц.) |
 | Static API (опц.) | Статические изображения карт | - | Tiles API, License, Keys API (опц.) |
-| Styles API (опц.) | Управление стилями карт | PostgreSQL, S3 | - |
 | Search API | Поиск мест, геокодирование, подсказки | S3 | - |
 | Search API v8 (опц.) | Новая версия Search API | S3 | - |
 | Raster JS API | Растровые карты (Leaflet) | - | Tiles API, Catalog API, Keys API |
@@ -159,7 +158,6 @@ helmfile -e <env> -f $HELMFILE_VALUES/deploy/<env>.yaml.gotmpl apply --selector 
 | Navi Async Matrix (опц.) | Асинхронная матрица расстояний | PostgreSQL, Kafka, S3 | Navi-Castle, Keys API |
 | Navi VRP Solver + VRP Task Manager (опц.) | Решение задачи маршрутизации транспорта | PostgreSQL, Kafka, S3 | Navi-Castle, Navi-Front, Keys API |
 | Navi Restrictions (опц.) | Ограничения проезда | PostgreSQL | Navi-Castle, Navi-Back |
-| Platform Manager | Веб-интерфейс управления платформой | - | Platform ID (OIDC), Keys API, License |
 
 ```bash
 helmfile -e <env> -f $HELMFILE_VALUES/deploy/<env>.yaml.gotmpl apply --selector group=api-platform
