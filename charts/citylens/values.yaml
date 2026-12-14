@@ -110,7 +110,7 @@ api:
   image:
     repository: 2gis-on-premise/citylens-api
     pullPolicy: IfNotPresent
-    tag: 1.20.0
+    tag: 1.20.1
 
   replicas: 4
 
@@ -247,7 +247,7 @@ web:
   image:
     repository: 2gis-on-premise/citylens-web
     pullPolicy: IfNotPresent
-    tag: 1.20.0
+    tag: 1.20.1
 
   replicas: 1
 
@@ -753,7 +753,7 @@ worker:
     image:
       repository: 2gis-on-premise/citylens-workers
       pullPolicy: IfNotPresent
-      tag: 1.20.0
+      tag: 1.20.1
 
     revisionHistoryLimit: 3
 
