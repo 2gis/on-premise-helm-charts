@@ -1,4 +1,13 @@
 {{- if .Values.worker.detectionsLocalizer.enabled }}
+{{- $lifecycleController := .Values.worker.lifecycleController }}
+{{- $sweepIntervalSeconds := 30 }}
+{{- if and (hasKey $lifecycleController "sweepIntervalSeconds") (ne (index $lifecycleController "sweepIntervalSeconds") nil) }}
+{{- $sweepIntervalSeconds = $lifecycleController.sweepIntervalSeconds }}
+{{- end }}
+{{- $predictionsCompletenessCheckIntervalMinutes := 3 }}
+{{- if and (hasKey $lifecycleController "predictionsCompletenessCheckIntervalMinutes") (ne (index $lifecycleController "predictionsCompletenessCheckIntervalMinutes") nil) }}
+{{- $predictionsCompletenessCheckIntervalMinutes = $lifecycleController.predictionsCompletenessCheckIntervalMinutes }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -43,14 +52,12 @@ spec:
           env:
             - name: CONFIG_PATH
               value: /opt/worker/config/dashboard_config.yaml
-            - name: LIFECYCLE_CONTROLLER_SUSPEND_TIME
-              value: '10' # seconds
+            - name: LIFECYCLE_CONTROLLER_SWEEP_INTERVAL_SECONDS
+              value: {{ $sweepIntervalSeconds | squote }}
+            - name: PREDICTIONS_COMPLETENESS_CHECK_INTERVAL_MINUTES
+              value: {{ $predictionsCompletenessCheckIntervalMinutes | squote }}
             - name: SCHEDULED_LOCALIZATION_TIMEOUT_MINUTES
               value: {{ .Values.worker.lifecycleController.scheduledLocalizationTimeoutMinutes | squote }}
-            - name: UPLOADING_TRACK_MIN_LOCALIZATION_INTERVAL_MINUTES
-              value: {{ .Values.worker.lifecycleController.minTrackLocalizationIntervalMinutes | squote }}
-            - name: UPLOADED_TRACK_MIN_LOCALIZATION_INTERVAL_MINUTES
-              value: {{ .Values.worker.lifecycleController.minTrackLocalizationIntervalMinutes | squote }}
             {{- if $.Values.customCAs.bundle }}
             - name: SSL_CERT_DIR
               value: {{ include "citylens.customCA.mountPath" $ }}
