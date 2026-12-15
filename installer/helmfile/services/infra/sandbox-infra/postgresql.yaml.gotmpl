@@ -6,7 +6,7 @@ bases:
 releases:
   - name: {{ .Values.releasePrefix }}postgresql
     chart: {{ .Values.chartLocationBitnami }}/postgresql
-    version: 18.1.13
+    version: 18.12.34
     namespace: {{ .Values.namespace  }}
     kubeContext: {{ .Values.kubeContext }}
     createNamespace: false
