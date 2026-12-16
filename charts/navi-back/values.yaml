@@ -114,7 +114,7 @@ timezone: UTC
 image:
   repository: 2gis-on-premise/navi-back
   pullPolicy: IfNotPresent
-  tag: 7.62.0.8
+  tag: 7.66.0.2
 
 
 # @section Navi-Back application settings
@@ -237,9 +237,8 @@ image:
 # @param naviback.restrictions.url URL of real time restrictions server. More priority than naviback.castleUrl
 # @param naviback.restrictions.updatePeriod Update period from restrictions server
 # @param naviback.restrictions.timeoutSeconds Timeout seconds for restrictions server
-# @param naviback.restrictions.indexName Restrictions index name. Possible values: `restrictions_index` and `default`. Use `default` to get custom restrictions from the Restrictions API service
 # @extra naviback.restrictions.filename Filename of the restrictions.
-# @param naviback.smartRoutes.enabled Enable smart routes. Leave with defaults, FOR FUTURE RELEASE
+# @param naviback.smartRoutes.enabled Enable smart routes
 # @param naviback.smartRoutes.url URL of smart routes server
 # @param naviback.smartRoutes.projects List of projects to fetch smart routes for
 # @param naviback.smartRoutes.timeoutSeconds Timeout seconds for smart routes service
@@ -248,6 +247,8 @@ image:
 # @param naviback.smartRoutes.maxRetryIntervalMs Maximum retry interval for smart routes service in milliseconds
 # @param naviback.smartRoutes.maxRetries Maximum number of retries
 # @param naviback.smartRoutesThreadPoolSize Number of threads dedicated to smart routes
+# @param naviback.disabledFeatures.multipleRoutes Response will always return exactly one route
+# @param naviback.etaDisplayOptions Overrides for top-level etaDisplayOptions. Values here take precedence
 # @param naviback.validation.enabled Enable validation responses and requests (used for internal tests)
 # @param naviback.validation.ctx.schemasFolder Path to folder with ctx JSON schemas
 # @param naviback.validation.ctx.requestSchemaName Name of ctx request validation schema
@@ -264,6 +265,7 @@ image:
 # @param naviback.tilesMetricsThreshold The value at which we send tiles metrics (used for internal tests)
 # @param naviback.engineUpdatePeriodSec The time interval between engine updates
 # @param naviback.lightweightMode The service will be started without some resources such as geometry, instructions and etc to reduce memory consumption
+# @param naviback.maxRoutesLength Maximum route lengths in meters for the release's routing types. Each entry contains routing_type and an integer max_route_length_m. An empty list uses the service defaults.
 # @param naviback.hierarchies.enabled If SN cache available
 # @param naviback.hierarchies.skipPatches Skip patches in hierarchies cache, ignored if skipShortcuts set
 # @param naviback.hierarchies.skipShortcuts Skip shortcuts in SN cache
@@ -353,7 +355,7 @@ naviback:
       enabled: false
     forecastedLongSpeedsIndex:
       enabled: false
-      updatePeriod: 86400
+      updatePeriod: 100800
     geoImport:
       enabled: false
     onlineSpeeds:
@@ -366,7 +368,7 @@ naviback:
       enabled: false
       proxy: false
     smatrix:
-      enabled: true
+      enabled: false
       proxy: false
     snImport:
       enabled: false
@@ -410,7 +412,6 @@ naviback:
     enabled: false
     updatePeriod: 60
     timeoutSeconds: 60
-    indexName: restrictions_index
   smartRoutes:
     enabled: false
     url: ''
@@ -442,6 +443,7 @@ naviback:
   tilesMetricsThreshold: 0
   engineUpdatePeriodSec: 30
   lightweightMode: false
+  maxRoutesLength: []
   hierarchies:
     enabled: false
     skipPatches: false
@@ -457,6 +459,9 @@ naviback:
     etaScheduleNodes: ''
   appRule: ''
   rulesUrl: file://{LOCAL_ETC}/rules.conf
+  disabledFeatures:
+    multipleRoutes: false
+  etaDisplayOptions: {}
 
 navigroup: ''
 appProject: ''
@@ -625,9 +630,14 @@ pdb:
 # @skip kafka.properties.security.protocol
 # @param kafka.fileProperties As kafka.properties, but kept in a file, which passed to application as a filename. Refer to inline comments for details
 # @extra kafka.distanceMatrix **Settings for interacting with Distance Matrix Async service.**
-# @param kafka.distanceMatrix.taskTopic Name of the topic for receiving new tasks from Distance Matrix Async API
-# @param kafka.distanceMatrix.cancelTopic Name of the topic for canceling or receiving information about finished tasks
-# @param kafka.distanceMatrix.statusTopic Name of the topic for receiving task status information
+# @param kafka.distanceMatrix.taskTopic Name of the topic for receiving new tasks from Distance Matrix Async API. Legacy single-topic mode: used only if `kafka.distanceMatrix.topics` is empty or not set (not rendered into the config otherwise). Keeps the legacy `group.id` (`<task_group_id>`) and `dm` connection metric tag, so upgrade does not re-read the backlog
+# @param kafka.distanceMatrix.topics List of task topics for Distance Matrix Async API. Each topic is read by a separate consumer. If the list is not empty, `kafka.distanceMatrix.taskTopic` is not read; an empty list means legacy mode. An item without `taskTopic` fails the chart rendering. **Note:** `kafka.handlersNumber` is shared between topics proportionally to `priority` (largest remainder method), each topic gets at least one handler, so `kafka.handlersNumber` must be **not less than the number of read topics** (otherwise the service fails to start); raise it when switching from a single topic to a list, or disable unneeded topics with `priority: 0`. `kafka.distanceMatrix.cancelTopic` and the timeouts are common for all topics and cannot be overridden per topic. `messages_queue_size_limit` is per instance and is divided between topics. **Cancel messages contain only `task_id`, so a cancel is delivered to all handlers: `task_id` must be unique across topics, otherwise cancelling a task cancels the task with the same `task_id` from another topic.** **`group.id` becomes `<task_group_id>.<metric_tag>`: the topic is read as a new consumer group, so with `auto.offset.reset=latest` part of the accumulated messages can be skipped on rollout**
+# @extra kafka.distanceMatrix.topics[0].taskTopic Name of the topic to read tasks from (required). Must be unique in the list: duplicates make every task be processed twice (two statuses sent), a warning is written to the log. An item without it is skipped with a warning
+# @extra kafka.distanceMatrix.topics[0].priority Weight of the topic (default `1`). Defines the share of handlers the topic gets, not a strict throughput guarantee, as all handlers share the instance thread pool. `0` disables reading of the topic
+# @extra kafka.distanceMatrix.topics[0].metricTag Prometheus metrics tag for the topic (default `kafka_distmatrix_<index>`). Must be unique: it is used in `group.id` and metric tags (connection state `dm_<metric_tag>`, tasks `<metric_tag>`, cancel tasks `kafka_cancel_task_<metric_tag>`); duplicates make consumers share `group.id`, a warning is written to the log
+# @extra kafka.distanceMatrix.topics[0].statusTopic Name of the topic for task statuses of this topic (default `kafka.distanceMatrix.statusTopic`)
+# @param kafka.distanceMatrix.cancelTopic Name of the topic for canceling tasks. Common for all task topics; all cancel topics are read by one consumer (connection metric tag `dm_cancel_task`)
+# @param kafka.distanceMatrix.statusTopic Name of the topic for task statuses. Default for topics without own `statusTopic`
 # @param kafka.distanceMatrix.updateTaskStatusPeriodSec Update period for task statuses
 # @param kafka.distanceMatrix.messageExpiredPeriodSec Update period for task cancellations
 # @param kafka.distanceMatrix.requestDownloadTimeoutSec Timeout for downloading request data
@@ -649,6 +659,7 @@ kafka:
     messageExpiredPeriodSec: 3600
     requestDownloadTimeoutSec: 20
     responseUploadTimeoutSec: 40
+    topics: []
 
 # Kafka properties for common use-cases:
 #
@@ -875,11 +886,36 @@ roadLocks:
       security.protocol: PLAINTEXT
     fileProperties: {}
 
-# @section ETA display optins.
+# @section ETA display options.
 # @param etaDisplayOptions.enabled True if personalized ETA display options enabled
+# @param etaDisplayOptions.options[0].interval_start Start of the ETA interval in seconds
+# @param etaDisplayOptions.options[0].strategy ETA display strategy: `threshold` or `percent`
+# @param etaDisplayOptions.options[0].value Threshold in seconds or percentage, depending on the strategy
+# @param etaDisplayOptions.options[1].interval_start Start of the ETA interval in seconds
+# @param etaDisplayOptions.options[1].strategy ETA display strategy: `threshold` or `percent`
+# @param etaDisplayOptions.options[1].value Threshold in seconds or percentage, depending on the strategy
+# @param etaDisplayOptions.options[2].interval_start Start of the ETA interval in seconds
+# @param etaDisplayOptions.options[2].strategy ETA display strategy: `threshold` or `percent`
+# @param etaDisplayOptions.options[2].value Threshold in seconds or percentage, depending on the strategy
+# @param etaDisplayOptions.options[3].interval_start Start of the ETA interval in seconds
+# @param etaDisplayOptions.options[3].strategy ETA display strategy: `threshold` or `percent`
+# @param etaDisplayOptions.options[3].value Threshold in seconds or percentage, depending on the strategy
 
 etaDisplayOptions:
   enabled: true
+  options:
+    - interval_start: 0
+      strategy: threshold
+      value: 60
+    - interval_start: 900
+      strategy: threshold
+      value: 120
+    - interval_start: 1500
+      strategy: threshold
+      value: 180
+    - interval_start: 2100
+      strategy: percent
+      value: 10
 
 # @section License settings
 

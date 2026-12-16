@@ -53,7 +53,7 @@ timezone: UTC
 image:
   repository: 2gis-on-premise/navi-router
   pullPolicy: IfNotPresent
-  tag: 6.44.0.8
+  tag: 6.45.0.7
 
 
 # @section Navi-Router service settings
@@ -81,6 +81,9 @@ image:
 # @param router.telemetry.maxQueueSize Max number of buffered spans
 # @param router.telemetry.scheduleDelayMillis Interval of export of the buffered spans, ms
 # @param router.telemetry.maxExportBatchSize Max number of spans sent to the exporter in a single export call
+# @param router.disabledFeatures.simpleBinary Simple requests in binary format will be rejected
+# @param router.rpsLimiter.enabled Check HTTP-headers from RPS Limiter
+# @param router.rpsLimiter.dryRunMode Check headers, but don't block clients
 # @extra router.localRestrictions.distanceBetweenPointsKm Max allowed distance between points
 # @skip router.localRestrictions.distanceBetweenPointsKm[0]
 # @extra router.localRestrictions.pointsCount Max allowed points count
@@ -143,6 +146,11 @@ router:
     maxQueueSize: 2048
     scheduleDelayMillis: 500
     maxExportBatchSize: 512
+  disabledFeatures:
+    simpleBinary: false
+  rpsLimiter:
+    enabled: false
+    dryRunMode: false
 
 navigroup: ''
 rules: []
