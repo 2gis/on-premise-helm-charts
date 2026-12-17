@@ -288,15 +288,22 @@ data:
             {{- end -}}
             {{- $kafkaProperties := mustMerge $kafkaProperties .Values.kafka.properties }}
             "kafka_properties": {{ mustToPrettyJson $kafkaProperties | nindent 12 }},
+            {{- $dm := .Values.kafka.distanceMatrix }}
             "distance_matrix": {
-              "task_topic": {{ .Values.kafka.distanceMatrix.taskTopic | quote }},
-              "cancel_topic":  {{ .Values.kafka.distanceMatrix.cancelTopic | quote }},
-              "status_topic":  {{ .Values.kafka.distanceMatrix.statusTopic | quote }},
-              "update_task_status_period_sec": {{ .Values.kafka.distanceMatrix.updateTaskStatusPeriodSec | int }},
-              "message_expired_period_sec" : {{ .Values.kafka.distanceMatrix.messageExpiredPeriodSec | int }},
-              "request_download_timeout_sec" : {{ .Values.kafka.distanceMatrix.requestDownloadTimeoutSec | int }},
-              "response_upload_timeout_sec": {{ .Values.kafka.distanceMatrix.responseUploadTimeoutSec | int }}
+              {{- if not $dm.topics }}
+              "task_topic": {{ $dm.taskTopic | quote }},
+              {{- end }}
+              "cancel_topic": {{ $dm.cancelTopic | quote }},
+              "status_topic": {{ $dm.statusTopic | quote }},
+              "update_task_status_period_sec": {{ $dm.updateTaskStatusPeriodSec | int }},
+              "message_expired_period_sec": {{ $dm.messageExpiredPeriodSec | int }},
+              "request_download_timeout_sec": {{ $dm.requestDownloadTimeoutSec | int }},
+              "response_upload_timeout_sec": {{ $dm.responseUploadTimeoutSec | int }}
             }
+            {{- if $dm.topics }},
+            "distance_matrix_topics":
+              {{- include "config.distanceMatrixTopics" . | nindent 14 }}
+            {{- end }}
           },
         {{- end }}{{- /* .Values.kafka.enabled */}}
         {{- if .Values.attractor.additional_sections }}

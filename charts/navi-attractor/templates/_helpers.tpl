@@ -276,3 +276,25 @@ Usage:
       {{- printf "%s/%s" (include "config.setCastleUrl" $) $filename -}}
    {{- end -}}
 {{- end -}}
+
+{{/*
+Renders kafka.distanceMatrix.topics as JSON list for the "distance_matrix_topics" config section
+and validates that kafka.handlersNumber is enough for all enabled (priority != 0) topics.
+Usage: include "config.distanceMatrixTopics" .
+*/}}
+{{- define "config.distanceMatrixTopics" -}}
+{{- $topics := list -}}
+{{- $enabled := 0 -}}
+{{- range .Values.kafka.distanceMatrix.topics -}}
+{{- $topic := dict "task_topic" (.taskTopic | required "kafka.distanceMatrix.topics[].taskTopic is not set") -}}
+{{- if hasKey . "priority" }}{{- $_ := set $topic "priority" (.priority | int) -}}{{- end -}}
+{{- if .metricTag }}{{- $_ := set $topic "metric_tag" .metricTag -}}{{- end -}}
+{{- if .statusTopic }}{{- $_ := set $topic "status_topic" .statusTopic -}}{{- end -}}
+{{- if ne 0 (get . "priority" | default 1 | int) }}{{- $enabled = add1 $enabled -}}{{- end -}}
+{{- $topics = append $topics $topic -}}
+{{- end -}}
+{{- if lt (.Values.kafka.handlersNumber | int) $enabled -}}
+{{- fail (printf "kafka.handlersNumber (%d) must be not less than the number of enabled kafka.distanceMatrix.topics (%d): increase it or disable unneeded topics with priority: 0" (.Values.kafka.handlersNumber | int) $enabled) -}}
+{{- end -}}
+{{- mustToPrettyJson $topics -}}
+{{- end -}}

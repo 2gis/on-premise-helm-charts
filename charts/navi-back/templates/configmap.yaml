@@ -370,8 +370,7 @@ data:
         },
         {{- if .Values.naviback.restrictions.enabled }}
         "restrictions": {
-          "index_name": {{ .Values.naviback.restrictions.indexName | quote }},
-          "update_period": 0,
+          "index_name": {{ .Values.naviback.restrictions.indexName | quote }},          "update_period": 0,
           "nodes": [
             "{{ include "config.setRestrictionUrl" $ }}/"
           ],
@@ -560,15 +559,22 @@ data:
           {{- $kafkaProperties := mustMerge $kafkaProperties .Values.kafka.properties }}
           "kafka_properties":
             {{- mustToPrettyJson $kafkaProperties | nindent 12 -}},
+          {{- $dm := .Values.kafka.distanceMatrix }}
           "distance_matrix": {
-            "task_topic": {{ .Values.kafka.distanceMatrix.taskTopic | quote }},
-            "cancel_topic": {{ .Values.kafka.distanceMatrix.cancelTopic | quote }},
-            "status_topic": {{ .Values.kafka.distanceMatrix.statusTopic | quote }},
-            "update_task_status_period_sec": {{ .Values.kafka.distanceMatrix.updateTaskStatusPeriodSec | int }},
-            "message_expired_period_sec": {{ .Values.kafka.distanceMatrix.messageExpiredPeriodSec | int }},
-            "request_download_timeout_sec": {{ .Values.kafka.distanceMatrix.requestDownloadTimeoutSec | int }},
-            "response_upload_timeout_sec": {{ .Values.kafka.distanceMatrix.responseUploadTimeoutSec | int }}
+            {{- if not $dm.topics }}
+            "task_topic": {{ $dm.taskTopic | quote }},
+            {{- end }}
+            "cancel_topic": {{ $dm.cancelTopic | quote }},
+            "status_topic": {{ $dm.statusTopic | quote }},
+            "update_task_status_period_sec": {{ $dm.updateTaskStatusPeriodSec | int }},
+            "message_expired_period_sec": {{ $dm.messageExpiredPeriodSec | int }},
+            "request_download_timeout_sec": {{ $dm.requestDownloadTimeoutSec | int }},
+            "response_upload_timeout_sec": {{ $dm.responseUploadTimeoutSec | int }}
           }
+          {{- if $dm.topics }},
+          "distance_matrix_topics":
+            {{- include "config.distanceMatrixTopics" (dict "topics" .Values.kafka.distanceMatrix.topics "handlersNumber" .Values.kafka.handlersNumber) | nindent 12 }}
+          {{- end }}
         },
         {{- end }}
         {{- if .Values.routesharing.enabled }}
@@ -599,6 +605,9 @@ data:
           "apis": {{ .Values.requestSaving.apis | mustToPrettyJson | nindent 12 }}
         },
         {{- end }}{{/* .Values.requestSaving.enabled */}}
+        "disabled_features": {
+          "multiple_routes": {{ .Values.naviback.disabledFeatures.multipleRoutes | default false }}
+        },
         {{- if and .Values.naviback.stat.enabled .Values.naviback.stat.url }}
         "business_statistics_system": {
           "client": {
@@ -648,7 +657,7 @@ data:
           {{- end }}{{- /* if (not .Values.naviback.hierarchies.skipPatches) */}}
         {{- end }}{{- /* (not .Values.naviback.hierarchies.skipShortcuts) */}}
         {{- end }}{{- /* if .Values.naviback.hierarchies.enabled */}}
-        {{- if or .Values.naviback.hierarchies.enabled .Values.naviback.truckUniverse.enabled }}
+        {{- if and .Values.naviback.hierarchies.enabled (not .Values.naviback.truckUniverse.enabled) }}
         "sn_import": {
           "update_period": {{ .Values.naviback.disableUpdates | ternary 604800 600 }},
           "nodes": [
@@ -723,30 +732,10 @@ data:
         },
         {{- end }}{{/* .Values.roadLocks.enabled */}}
 
-        {{- if .Values.etaDisplayOptions.enabled }}
-        "eta_display_options": [
-          {
-            "interval_start": 0,
-            "strategy": "threshold",
-            "value": 60
-          },
-          {
-            "interval_start": 900,
-            "strategy": "threshold",
-            "value": 120
-          },
-          {
-            "interval_start": 1500,
-            "strategy": "threshold",
-            "value": 180
-          },
-          {
-            "interval_start": 2100,
-            "strategy": "percent",
-            "value": 10
-          }
-        ],
-        {{- end}}{{/* .Values.etaDisplayOptions.enabled */}}
+        {{- $etaDisplayOptions := mergeOverwrite (deepCopy .Values.etaDisplayOptions) (.Values.naviback.etaDisplayOptions | default dict) }}
+        {{- if $etaDisplayOptions.enabled }}
+        "eta_display_options": {{ $etaDisplayOptions.options | mustToPrettyJson | nindent 10 }},
+        {{- end }}{{/* etaDisplayOptions */}}
 
         {{- if .Values.naviback.additionalSections }}
           {{- include "tplvalues.render" ( dict "value" .Values.naviback.additionalSections "context" $) | nindent 8 }}
@@ -798,6 +787,9 @@ data:
           "extended_metrics": [],
           "dm_sources_limit": {{ .Values.naviback.dmSourcesLimit | int }},
           "dm_targets_limit": {{ .Values.naviback.dmTargetsLimit | int }},
+          {{- with .Values.naviback.maxRoutesLength }}
+          "max_routes_length": {{ . | mustToJson }},
+          {{- end }}
           "carrouting_options": {
             "distance_matrix_options": {
               "enable_passable_barriers": {{ .Values.naviback.enablePassableBarriers | default false | mustToJson }}
