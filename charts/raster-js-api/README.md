@@ -14,14 +14,14 @@ For a controller in another namespace, configure both selectors in the same peer
 
 ```yaml
 ingress:
-	networkPolicyPeer:
-		namespaceSelector:
-			matchLabels:
-				kubernetes.io/metadata.name: ingress-nginx
-		podSelector:
-			matchLabels:
-				app.kubernetes.io/name: ingress-nginx
-				app.kubernetes.io/component: controller
+  networkPolicyPeer:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: ingress-nginx
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: ingress-nginx
+          app.kubernetes.io/component: controller
 ```
 
 Compatibility: this chart previously did not render a NetworkPolicy. Upgrading a release with either policy direction enabled now activates that restriction; review the configured clients and egress destinations before upgrading. With both flags disabled, manifests are unchanged. The library always includes an authorized-client `from` selector, even when `additionalRules` is absent or empty; adding the controller peer expands access and does not replace an unrestricted rule. Egress settings are preserved. The current library uses `service.port` and ignores `networkPolicy.ingress.ports`; support for explicit ports is handled in a separate PR. Controller access depends on correct labels and CNI support for hostNetwork Pods.
@@ -48,15 +48,35 @@ Compatibility: this chart previously did not render a NetworkPolicy. Upgrading a
 | `nodeSelector`                  | Kubernetes [node selectors](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodeselector).                                                       | `{}`   |
 | `affinity`                      | Kubernetes pod [affinity settings](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#node-affinity).                                               | `{}`   |
 | `tolerations`                   | Kubernetes [tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/) settings.                                                         | `[]`   |
+| `hostAliases`                   | Kubernetes [host aliases](https://kubernetes.io/docs/tasks/network/customize-hosts-file-for-pods/).                                                                       | `[]`   |
 | `podAnnotations`                | Kubernetes [pod annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/).                                                             | `{}`   |
 | `podLabels`                     | Kubernetes [pod labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).                                                                       | `{}`   |
 | `podSecurityContext`            | Kubernetes [pod security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/).                                                            | `{}`   |
-| `securityContext`               | Kubernetes [security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/).                                                                | `{}`   |
+| `containerSecurityContext`      | Kubernetes [container security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/).                                                      | `{}`   |
 | `labels`                        | Custom labels to set to Deployment resource.                                                                                                                              | `{}`   |
 | `annotations`                   | Custom annotations to set to Deployment resource.                                                                                                                         | `{}`   |
 | `priorityClassName`             | Kubernetes [Pod Priority](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/#priorityclass) class name.                                     | `""`   |
 | `initContainers`                | Add additional init containers.                                                                                                                                           | `[]`   |
 | `sidecars`                      | Add additional sidecar containers.                                                                                                                                        | `[]`   |
+
+### Probes settings
+
+| Name                                 | Description                               | Value  |
+| ------------------------------------ | ----------------------------------------- | ------ |
+| `livenessProbe.enabled`              | Enable livenessProbe.                     | `true` |
+| `livenessProbe.initialDelaySeconds`  | Initial delay seconds for livenessProbe.  | `5`    |
+| `livenessProbe.periodSeconds`        | Period seconds for livenessProbe.         | `15`   |
+| `livenessProbe.timeoutSeconds`       | Timeout seconds for livenessProbe.        | `5`    |
+| `livenessProbe.failureThreshold`     | Failure threshold for livenessProbe.      | `5`    |
+| `livenessProbe.successThreshold`     | Success threshold for livenessProbe.      | `1`    |
+| `readinessProbe.enabled`             | Enable readinessProbe.                    | `true` |
+| `readinessProbe.initialDelaySeconds` | Initial delay seconds for readinessProbe. | `5`    |
+| `readinessProbe.periodSeconds`       | Period seconds for readinessProbe.        | `5`    |
+| `readinessProbe.timeoutSeconds`      | Timeout seconds for readinessProbe.       | `5`    |
+| `readinessProbe.failureThreshold`    | Failure threshold for readinessProbe.     | `3`    |
+| `readinessProbe.successThreshold`    | Success threshold for readinessProbe.     | `1`    |
+| `customLivenessProbe`                | Override default liveness probe.          | `{}`   |
+| `customReadinessProbe`               | Override default readiness probe.         | `{}`   |
 
 ### Deployment settings
 
@@ -89,11 +109,12 @@ Compatibility: this chart previously did not render a NetworkPolicy. Upgrading a
 
 ### Service account settings
 
-| Name                         | Description                                                                                                             | Value   |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------- |
-| `serviceAccount.create`      | Specifies whether a service account should be created.                                                                  | `false` |
-| `serviceAccount.annotations` | Annotations to add to the service account.                                                                              | `{}`    |
-| `serviceAccount.name`        | The name of the service account to use. If not set and create is true, a name is generated using the fullname template. | `""`    |
+| Name                                          | Description                                                                                                             | Value   |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------- |
+| `serviceAccount.create`                       | Specifies whether a service account should be created.                                                                  | `false` |
+| `serviceAccount.annotations`                  | Annotations to add to the service account.                                                                              | `{}`    |
+| `serviceAccount.name`                         | The name of the service account to use. If not set and create is true, a name is generated using the fullname template. | `""`    |
+| `serviceAccount.automountServiceAccountToken` | Automount service account token.                                                                                        | `false` |
 
 ### Service settings
 
