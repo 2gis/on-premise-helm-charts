@@ -134,6 +134,23 @@ spec:
                 secretKeyRef:
                   key: catalogApi2gisKey
                   name: {{ include "pro-api.secretName" . }}
+            {{- if .Values.dataApi.enabled }}
+            - name: DataApi__Enabled
+              value: "true"
+            - name: DataApi__Url
+              value: {{ .Values.dataApi.url | quote }}
+            {{- if .Values.dataApi.apiKey }}
+            - name: DataApi__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  key: dataApiKey
+                  name: {{ include "pro-api.secretName" . }}
+            {{- end }}
+            - name: DataApi__TimeoutSeconds
+              value: {{ .Values.dataApi.timeoutSeconds | quote }}
+            - name: DataApi__OptionsAvailabilityTimeoutMilliseconds
+              value: {{ .Values.dataApi.optionsAvailabilityTimeoutMilliseconds | quote }}
+            {{- end }}
             - name: Navi__Url
               value: {{ .Values.navi.url }}
             - name: Navi__Key
@@ -209,6 +226,8 @@ spec:
               value: {{ required "A valid .Values.s3.snapshotBucket entry required" $.Values.s3.snapshotBucket }}
             - name: S3Settings__ResourcesBucket
               value: {{ required "A valid .Values.s3.resourcesBucket entry required" $.Values.s3.resourcesBucket }}
+            - name: S3Settings__ReportBucket
+              value: {{ required "A valid .Values.s3.reportBucket entry required" $.Values.s3.reportBucket }}
             - name: S3Settings__AccessKey
               valueFrom:
                 secretKeyRef:
@@ -319,6 +338,18 @@ spec:
               value: {{ .Values.api.settings.rateLimiter.requestsLimit | quote }}
             - name: RateLimiter__WindowSizeInSeconds
               value: {{ .Values.api.settings.rateLimiter.windowSizeInSeconds | quote }}
+            {{- range $index, $route := .Values.api.settings.rateLimiter.routes }}
+            - name: RateLimiter__Routes__{{ $index }}__Path
+              value: {{ $route.path | quote }}
+            - name: RateLimiter__Routes__{{ $index }}__RequestsPerSecond
+              value: {{ $route.requestsPerSecond | quote }}
+            - name: RateLimiter__Routes__{{ $index }}__Burst
+              value: {{ $route.burst | quote }}
+            {{- range $methodIndex, $method := $route.methods }}
+            - name: RateLimiter__Routes__{{ $index }}__Methods__{{ $methodIndex }}
+              value: {{ $method | quote }}
+            {{- end }}
+            {{- end }}
             - name: LocalCache__Enabled
               value: {{ .Values.api.settings.localCache.enabled | quote }}
             - name: LocalCache__TrackStatistics

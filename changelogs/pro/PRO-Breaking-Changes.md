@@ -1,5 +1,11 @@
 # PRO Breaking-Changes
 
+## [2.7.0]
+
+### pro-api
+
+- Added required parameter `s3.reportBucket`: S3 bucket for storing published report files. Create the bucket and set its name before upgrading; report publishing fails without it.
+
 ## [2.6.0]
 
 ### pro-api

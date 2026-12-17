@@ -16,7 +16,7 @@ api:
   # @param api.image.pullPolicy Pull Policy
   image:
     repository: 2gis-on-premise/pro-api
-    tag: 2.73.0
+    tag: 2.79.0
     pullPolicy: IfNotPresent
 
   # @param api.ingress.enabled If Ingress is enabled for the service.
@@ -139,6 +139,7 @@ api:
   # @extra api.settings.rateLimiter rate limiter settings
   # @param api.settings.rateLimiter.requestsLimit max number of requests from one user during time window (0 means rate limiter is disabled)
   # @param api.settings.rateLimiter.windowSizeInSeconds the size of time windows to count and limit incoming requests
+  # @param api.settings.rateLimiter.routes per-route limits matched by path mask (`*` — one segment, `**` — zero or more segments) and HTTP methods; the first matching rule wins
   # @skip api.settings.localCache.enabled
   # @skip api.settings.localCache.trackStatistics
   # @param api.settings.auth.type Authentication type: 'openid10' - [OpenId 1.0 / OAuth 2.0 authentication protocol](https://openid.net/specs/openid-connect-core-1_0.html), 'urbi' - urbi authentication protocol. **Required**
@@ -170,6 +171,7 @@ api:
     rateLimiter:
       requestsLimit: 1024
       windowSizeInSeconds: 1
+      routes: []
     localCache:
       enabled: true
       trackStatistics: false
@@ -191,6 +193,20 @@ api:
     layerGeneration:
       isochroneLayerMaxPointsCount: 500
 
+# @section Data API integration
+
+# @skip dataApi.enabled
+# @skip dataApi.url
+# @skip dataApi.apiKey
+# @skip dataApi.timeoutSeconds
+# @skip dataApi.optionsAvailabilityTimeoutMilliseconds
+dataApi:
+  enabled: false
+  url: ''
+  apiKey: ''
+  timeoutSeconds: 1
+  optionsAvailabilityTimeoutMilliseconds: 200
+
 # @section Permissions API configuration & settings
 
 permissions:
@@ -200,7 +216,7 @@ permissions:
   # @param permissions.image.pullPolicy Pull Policy
   image:
     repository: 2gis-on-premise/pro-permissions-api
-    tag: 2.73.1
+    tag: 2.79.0
     pullPolicy: IfNotPresent
 
   # @param permissions.ingress.enabled If Ingress is enabled for the service
@@ -234,6 +250,7 @@ permissions:
   # @param permissions.pod.annotations Kubernetes [annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/).
   # @param permissions.pod.labels Kubernetes [labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).
   # @param permissions.pod.revisionHistoryLimit Revision history limit (used for [rolling back](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-to-a-previous-revision) a deployment).
+  # @param permissions.pod.minReadySeconds Minimum seconds a new pod must stay Ready before it counts as available: the rollout does not remove an old replica until the new one has passed readiness (including the enforcer self-check) for this long.
   # @extra permissions.pod.resources **Limits for the application service**
   # @param permissions.pod.resources.requests.cpu A CPU request.
   # @param permissions.pod.resources.requests.memory A memory request.
@@ -252,6 +269,7 @@ permissions:
     annotations: {}
     labels: {}
     revisionHistoryLimit: 3
+    minReadySeconds: 15
     resources:
       requests:
         cpu: 300m
@@ -347,7 +365,7 @@ tasks:
   # @param tasks.image.pullPolicy Pull Policy
   image:
     repository: 2gis-on-premise/pro-tasks-api
-    tag: 2.73.0
+    tag: 2.79.0
     pullPolicy: IfNotPresent
 
   # @param tasks.ingress.enabled If Ingress is enabled for the service
@@ -515,7 +533,7 @@ pagerenderer:
   # @param pagerenderer.image.pullPolicy Pull Policy
   image:
     repository: 2gis-on-premise/pro-pagerenderer-api
-    tag: 2.73.0
+    tag: 2.79.0
     pullPolicy: IfNotPresent
 
   # @param pagerenderer.pod.replicaCount A replica count for the pod.
@@ -530,6 +548,8 @@ pagerenderer:
   # @param pagerenderer.pod.podSecurityContext Kubernetes [pod security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/)
   # @param pagerenderer.pod.annotations Kubernetes [annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/).
   # @param pagerenderer.pod.labels Kubernetes [labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).
+  # @param pagerenderer.pod.forceCpuRendering Force CPU rendering (dummy Xorg). Used when multiple pagerenderer pods share one GPU node (e.g. preprod + production on srv84).
+  # @param pagerenderer.pod.nvidiaHostDriverMount Mount NVIDIA X11 modules from the host path /run/nvidia/driver/tmp/null into the pod. Requires that path to exist on the node; disable where the host driver layout differs (the image falls back to its bundled modules).
   # @param pagerenderer.pod.revisionHistoryLimit Revision history limit (used for [rolling back](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-to-a-previous-revision) a deployment).
   # @extra pagerenderer.pod.resources **Limits for the application service**
   # @param pagerenderer.pod.resources.requests.cpu A CPU request.
@@ -552,6 +572,8 @@ pagerenderer:
     annotations: {}
     labels: {}
     revisionHistoryLimit: 3
+    forceCpuRendering: false
+    nvidiaHostDriverMount: false
     resources:
       requests:
         cpu: "1"
@@ -654,7 +676,7 @@ pagerenderer:
 # @param assetImporter.resources.limits.memory A memory limit.
 # @skip assetImporter.suspended
 # @param assetImporter.startOnDeploy Indicates that asset import should start when service installed or updated
-# @param assetImporter.startOnDeployMode Import mode: 'ScheduleManifest' - copy data from manifest and schedule import, 'ManifestData' - just copy data from manifest.
+# @param assetImporter.startOnDeployMode Import mode: 'ScheduleManifest' - copy data from manifest and schedule import, 'ManifestData' - just copy data from manifest, 'UpdateAssetsMetadata' - create or update all embedded asset metadata, 'UpdateExistingAssetsMetadata' - update only changed embedded metadata of existing assets. Metadata modes do not import data.
 # @extra Asset importer settings
 # @param assetImporter.settings.maxParallelJobs How many import jobs can be run simultaneously
 # @skip assetImporter.settings.files
@@ -669,7 +691,7 @@ pagerenderer:
 assetImporter:
   appName: asset-importer
   repository: 2gis-on-premise/pro-importer
-  tag: 2.73.0
+  tag: 2.79.0
   schedule: 0 18 * * *
   backoffLimit: 2
   successfulJobsHistoryLimit: 3
@@ -735,6 +757,7 @@ dgctlStorage:
 # @param s3.layerDataBucket S3 bucket with prepared layer data. **Required**
 # @param s3.snapshotBucket S3 bucket for storing snapshots of inclemental data updates. **Required**
 # @param s3.resourcesBucket S3 bucket for storing static resources. **Required**
+# @param s3.reportBucket S3 bucket for storing published report files. **Required**
 # Note: S3 host, secure, region, accessKey, and secretKey are taken from dgctlStorage.* settings for these buckets.
 
 s3:
@@ -743,6 +766,7 @@ s3:
   layerDataBucket: ''
   snapshotBucket: ''
   resourcesBucket: ''
+  reportBucket: ''
 
 
 # @section PostgreSQL settings (minimum supported version 15)
@@ -864,7 +888,7 @@ authProvider:
     nameClaim: ''
     roleClaim: ''
 
-# @section Kafka settings (supported version 2.7)
+# @section Kafka settings (supported version 3.9)
 
 # @param kafka.bootstrapServers Kafka bootstrap servers. Format: 'host1:port1,host2:port2'
 # @param kafka.securityProtocol Kafka security protocol. Supported options: Plaintext, SaslPlaintext.
@@ -946,8 +970,11 @@ redis:
   username: ''
   password: ''
 
-
 # @section external services
+
+# @param aiAgent.url Base URL of the AI agent used by Tasks worker.
+aiAgent:
+  url: ''
 
 
 # @section digger settings

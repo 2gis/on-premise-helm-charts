@@ -107,6 +107,24 @@ spec:
               exec:
                 command: ["/bin/sh", "-c", "sleep 5"]
           env:
+            - name: Security__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  key: securitySecretKey
+                  name: {{ include "pro-api.secretName" . }}
+            - name: Redis__Host
+              value: {{ required "A valid .Values.redis.host entry required" $.Values.redis.host }}
+            - name: Redis__Port
+              value: {{ .Values.redis.port | quote }}
+            - name: Redis__Username
+              value: {{ $.Values.redis.username }}
+            {{- if .Values.redis.password }}
+            - name: Redis__Password
+              valueFrom:
+                secretKeyRef:
+                  key: redisPassword
+                  name: {{ include "pro-api.secretName" . }}
+            {{- end }}
             - name: ENV
               value: {{ .Values.tasks.settings.env | quote }}
             - name: TEMP_PATH
@@ -280,7 +298,7 @@ spec:
             - name: MailerSenderClient__ApiKey
               value: {{ .Values.mailerSender.apiKey | quote }}
 
-            {{- if .Values.pagerenderer.settings.enabled }}
+            {{- if or .Values.pagerenderer.settings.enabled .Values.pagerenderer.settings.grpcRoute.enabled }}
             - name: PageRendererApi__Url
             {{- if .Values.pagerenderer.settings.grpcRoute.enabled }}
               value: https://{{ index .Values.pagerenderer.settings.grpcRoute.hostnames 0 | toString }}:{{ .Values.pagerenderer.settings.grpcRoute.port }}
@@ -293,4 +311,17 @@ spec:
                   key: pagerendererApiKey
                   name: {{ include "pro-api.secretName" . }}
             {{- end }}
+
+            {{- with .Values.aiAgent.url }}
+            - name: AiAgent__Url
+              value: {{ . | quote }}
+            {{- end }}
+
+            - name: Navi__Url
+              value: {{ .Values.navi.url }}
+            - name: Navi__Key
+              valueFrom:
+                secretKeyRef:
+                  key: routingApi2gisKey
+                  name: {{ include "pro-api.secretName" . }}
 {{- end }}
