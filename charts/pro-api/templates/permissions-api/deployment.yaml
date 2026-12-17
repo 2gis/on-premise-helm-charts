@@ -14,6 +14,7 @@ metadata:
 spec:
   replicas: {{ .Values.permissions.pod.replicaCount }}
   revisionHistoryLimit: {{ .Values.permissions.pod.revisionHistoryLimit }}
+  minReadySeconds: {{ .Values.permissions.pod.minReadySeconds }}
   selector:
     matchLabels:
       {{- include "pro-api.permissionsSelectorLabels" . | nindent 6 }}
