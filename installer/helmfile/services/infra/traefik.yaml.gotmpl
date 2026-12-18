@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: traefik
+  - name: {{ .Values.releasePrefix }}traefik
     chart: oci://ghcr.io/traefik/helm/traefik
     version: 39.0.0
     namespace: {{ .Values.namespace }}

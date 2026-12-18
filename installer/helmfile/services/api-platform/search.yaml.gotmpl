@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: search-api
+  - name: {{ .Values.releasePrefix }}search-api
     chart: {{ .Values.chartLocation }}/search-api
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionPlatform }}

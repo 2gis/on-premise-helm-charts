@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: raster-js-api
+  - name: {{ .Values.releasePrefix }}raster-js-api
     chart: {{ .Values.chartLocation }}/raster-js-api
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionPlatform }}

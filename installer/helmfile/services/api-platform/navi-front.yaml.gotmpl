@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: navi-front
+  - name: {{ .Values.releasePrefix }}navi-front
     chart: {{ .Values.chartLocation }}/navi-front
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionPlatform }}

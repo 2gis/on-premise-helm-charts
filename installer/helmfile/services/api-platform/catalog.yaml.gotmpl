@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: catalog-api
+  - name: {{ .Values.releasePrefix }}catalog-api
     chart: {{ .Values.chartLocation }}/catalog-api
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionPlatform }}
