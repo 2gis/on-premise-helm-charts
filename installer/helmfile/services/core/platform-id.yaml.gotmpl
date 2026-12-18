@@ -13,6 +13,7 @@ releases:
     labels:
       group: core
       service: platform-id
+      ingressPaths: "ingress"
     values:
       - {{ .Values.basePath }}/values/dgctl.yaml.gotmpl
       - {{ .Values.basePath }}/values/ingressAnnotations.yaml.gotmpl
