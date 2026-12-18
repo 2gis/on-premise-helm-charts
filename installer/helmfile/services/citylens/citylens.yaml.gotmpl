@@ -21,9 +21,39 @@ releases:
       - {{ $vp1 }}
 {{- end }}
       - {{ .Values.basePath }}/values/citylens/citylens.yaml.gotmpl
+{{- $cv := printf "%s/values/_common.values.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $cv }}
+      - {{ $cv }}
+{{- end }}
+{{- $dep := printf "%s/values/citylens/citylens/_common.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $dep }}
+      - {{ $dep }}
+{{- end }}
 {{- $vp2 := printf "%s/values/citylens/citylens/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $vp2 }}
       - {{ $vp2 }}
+{{- end }}
+    set:
+{{- $sy := printf "%s/values/citylens/citylens/_common.set.yaml" .Values.valuesPath -}}
+{{- if isFile $sy }}
+{{- readFile $sy | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $sy2 := printf "%s/values/citylens/citylens/%s.set.yaml" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $sy2 }}
+{{- readFile $sy2 | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+    setTemplate:
+{{- $cf := printf "%s/values/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $cf }}
+{{- readFile $cf | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f := printf "%s/values/citylens/citylens/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $f }}
+{{- readFile $f | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/citylens/citylens/%s.set.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $f2 }}
+{{- readFile $f2 | fromYaml | toYaml | nindent 6 }}
 {{- end }}
 {{- $secretsPath := printf "%s/values/citylens/citylens/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $secretsPath }}
