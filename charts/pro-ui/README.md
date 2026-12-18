@@ -29,7 +29,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | Name               | Description | Value                    |
 | ------------------ | ----------- | ------------------------ |
 | `image.repository` | Repository  | `2gis-on-premise/pro-ui` |
-| `image.tag`        | Tag         | `4.71.0`                 |
+| `image.tag`        | Tag         | `4.83.1`                 |
 
 ### Common deployment settings
 
