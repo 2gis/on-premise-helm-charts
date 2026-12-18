@@ -12,7 +12,7 @@ on:
 jobs:
   lint:
     runs-on: ubuntu-latest
-    container: ghcr.io/helmfile/helmfile:v1.7.0
+    container: ghcr.io/helmfile/helmfile:v1.8.6
     env:
       # CI валидирует локальные чарты из чекаута: в PR с bump версии чарты
       # ещё не опубликованы в ghcr.io/2gis/charts (публикация — по тегу после merge).
