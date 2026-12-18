@@ -23,7 +23,29 @@ releases:
 {{- if isFile $vp2 }}
       - {{ $vp2 }}
 {{- end }}
-{{- $secretsPath := printf "%s/values/api-platform/navi-rules/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
+    set:
+{{- $sy := printf "%s/values/api-platform/navi-router/_common.set.yaml" .Values.valuesPath -}}
+{{- if isFile $sy }}
+{{- readFile $sy | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $sy2 := printf "%s/values/api-platform/navi-router/%s.set.yaml" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $sy2 }}
+{{- readFile $sy2 | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+    setTemplate:
+{{- $cf := printf "%s/values/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $cf }}
+{{- readFile $cf | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f := printf "%s/values/api-platform/navi-router/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $f }}
+{{- readFile $f | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/api-platform/navi-router/%s.set.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $f2 }}
+{{- readFile $f2 | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $secretsPath := printf "%s/values/api-platform/navi-router/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $secretsPath }}
     secrets:
       - {{ $secretsPath }}
