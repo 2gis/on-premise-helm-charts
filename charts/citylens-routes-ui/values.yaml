@@ -29,8 +29,12 @@ image:
 
 # @section Environment
 
+# @param env.APP_DEEPLINK_SCHEME URI scheme for mobile app deep links, without `://`.
+# @param env.APP_APPSTORE_URL App Store URL for the iOS app.
+# @param env.APP_GOOGLE_PLAY_URL Google Play URL for the Android app.
 # @param env.CATALOG_API_KEY API key for catalog **Required**
 # @param env.CATALOG_API_URL Catalog API base URL **Required**
+# @param env.LICENSE_REQUEST_FORM_URL URL of the license request form.
 # @param env.MAPGL_API_URL Map API base URL **Required**
 # @param env.MAPGL_COPYRIGHT_VARIANT Copyright variant, can be '2gis', 'urbi' or empty
 # @param env.MAPGL_DEFAULT_CENTER Map center in 'lon,lat' format like '46.72185,24.70996' **Required**
@@ -46,10 +50,18 @@ image:
 # @param env.SSO_CLIENT_SECRET OpenID client identifier for single sign-on **Required**
 # @param env.SSO_SCOPE OpenID scope for single sign-on **Required**
 # @skip env.SSO_SIGNUP_URL Signup URL for SSO
+# @param env.SUPPORT_EMAIL Support email address for mailto links.
+# @skip env.FEATBIT_SERVER_URL FeatBit server URL for feature flags.
+# @skip env.FEATBIT_SDK_KEY FeatBit SDK key for feature flags.
 # @skip env.FEATURE_FLAGS_OFFLINE_ENVIRONMENT Feature offline environment
+# @param env.HTTP_ENABLED Set to `"true"` to allow HTTP deployments. Leave empty for HTTPS only.
 env:
+  APP_DEEPLINK_SCHEME: ''
+  APP_APPSTORE_URL: ''
+  APP_GOOGLE_PLAY_URL: ''
   CATALOG_API_KEY: ''
   CATALOG_API_URL: ''
+  LICENSE_REQUEST_FORM_URL: ''
   MAPGL_API_URL: ''
   MAPGL_COPYRIGHT_VARIANT: ''
   MAPGL_DEFAULT_CENTER: ''
@@ -65,7 +77,11 @@ env:
   SSO_CLIENT_SECRET: ''
   SSO_SCOPE: ''
   SSO_SIGNUP_URL: ''
+  SUPPORT_EMAIL: ''
+  FEATBIT_SERVER_URL: ''
+  FEATBIT_SDK_KEY: ''
   FEATURE_FLAGS_OFFLINE_ENVIRONMENT: ''
+  HTTP_ENABLED: ''
 
 # @section Common deployment settings
 
@@ -101,6 +117,11 @@ livenessProbe:
   enabled: true
 containerPort: 3000
 progressDeadlineSeconds: 60
+
+# @section OpenTelemetry settings
+
+# @param otelLogsCollectorUrl OpenTelemetry collector endpoint for receiving logs. Full URL including path, e.g. `http://otel-collector:4318/v1/logs`.
+otelLogsCollectorUrl: ''
 
 # @section Logs
 
