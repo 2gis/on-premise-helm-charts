@@ -12,6 +12,7 @@ releases:
     labels:
       group: citylens
       service: citylens-routes-ui
+      ingressPaths: "ingress"
     values:
       - {{ .Values.basePath }}/../dgctl/auto_values/citylens/general.yaml
       - {{ .Values.basePath }}/values/dgctl.yaml.gotmpl
