@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: staticmaps
+  - name: {{ .Values.releasePrefix }}staticmaps
     chart: {{ .Values.chartLocation }}/staticmaps
     version: {{ .Values.versionPlatform }}
     namespace: {{ .Values.namespace }}

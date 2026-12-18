@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: platform
+  - name: {{ .Values.releasePrefix }}platform
     chart: {{ .Values.chartLocation }}/platform
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionCore }}

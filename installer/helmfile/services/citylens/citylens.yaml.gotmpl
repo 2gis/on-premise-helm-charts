@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: citylens
+  - name: {{ .Values.releasePrefix }}citylens
     chart: {{ .Values.chartLocation }}/citylens
     version: {{ .Values.versionCitylens }}
     namespace: {{ .Values.namespace  }}

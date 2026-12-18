@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: citylens-routes-ui
+  - name: {{ .Values.releasePrefix }}citylens-routes-ui
     chart: {{ .Values.chartLocation }}/citylens-routes-ui
     version: {{ .Values.versionCitylens }}
     namespace: {{ .Values.namespace  }}

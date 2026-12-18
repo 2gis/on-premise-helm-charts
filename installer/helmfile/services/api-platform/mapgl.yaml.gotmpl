@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: mapgl
+  - name: {{ .Values.releasePrefix }}mapgl-js-api
     chart: {{ .Values.chartLocation }}/mapgl-js-api
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionPlatform }}

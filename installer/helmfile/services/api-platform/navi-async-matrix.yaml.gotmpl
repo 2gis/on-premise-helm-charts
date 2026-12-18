@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: navi-async-matrix
+  - name: {{ .Values.releasePrefix }}navi-async-matrix
     chart: {{ .Values.chartLocation }}/navi-async-matrix
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionPlatform }}
