@@ -21,15 +21,50 @@ releases:
 {{- if isFile $vp1 }}
       - {{ $vp1 }}
 {{- end }}
+      # общие дефолты обеих цепочек tiles
       - {{ .Values.basePath }}/values/api-platform/tiles.yaml.gotmpl
+{{- $cv := printf "%s/values/_common.values.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $cv }}
+      - {{ $cv }}
+{{- end }}
+{{- $dep := printf "%s/values/api-platform/tiles/_common.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $dep }}
+      - {{ $dep }}
+{{- end }}
 {{- $vp2 := printf "%s/values/api-platform/tiles/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $vp2 }}
       - {{ $vp2 }}
 {{- end }}
       - {{ .Values.basePath }}/values/api-platform/tiles-multi.yaml.gotmpl
+{{- $dep := printf "%s/values/api-platform/tiles/multi/_common.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $dep }}
+      - {{ $dep }}
+{{- end }}
 {{- $vp3 := printf "%s/values/api-platform/tiles/multi/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $vp3 }}
       - {{ $vp3 }}
+{{- end }}
+    set:
+{{- $sy := printf "%s/values/api-platform/tiles/_common.set.yaml" .Values.valuesPath -}}
+{{- if isFile $sy }}
+{{- readFile $sy | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $sy2 := printf "%s/values/api-platform/tiles/%s.set.yaml" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $sy2 }}
+{{- readFile $sy2 | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+    setTemplate:
+{{- $cf := printf "%s/values/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $cf }}
+{{- readFile $cf | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f := printf "%s/values/api-platform/tiles/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $f }}
+{{- readFile $f | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/api-platform/tiles/%s.set.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $f2 }}
+{{- readFile $f2 | fromYaml | toYaml | nindent 6 }}
 {{- end }}
 {{- $secretsPathMulti := printf "%s/values/api-platform/tiles/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $secretsPathMulti }}
@@ -68,15 +103,50 @@ releases:
 {{- if isFile $vp4 }}
       - {{ $vp4 }}
 {{- end }}
+      # общие дефолты обеих цепочек tiles
       - {{ .Values.basePath }}/values/api-platform/tiles.yaml.gotmpl
+{{- $cv := printf "%s/values/_common.values.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $cv }}
+      - {{ $cv }}
+{{- end }}
+{{- $depRasterBase := printf "%s/values/api-platform/tiles/_common.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $depRasterBase }}
+      - {{ $depRasterBase }}
+{{- end }}
 {{- $vp5 := printf "%s/values/api-platform/tiles/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $vp5 }}
       - {{ $vp5 }}
 {{- end }}
       - {{ .Values.basePath }}/values/api-platform/tiles-raster.yaml.gotmpl
+{{- $dep := printf "%s/values/api-platform/tiles/raster/_common.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $dep }}
+      - {{ $dep }}
+{{- end }}
 {{- $vp6 := printf "%s/values/api-platform/tiles/raster/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $vp6 }}
       - {{ $vp6 }}
+{{- end }}
+    set:
+{{- $sy := printf "%s/values/api-platform/tiles/_common.set.yaml" .Values.valuesPath -}}
+{{- if isFile $sy }}
+{{- readFile $sy | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $sy2 := printf "%s/values/api-platform/tiles/%s.set.yaml" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $sy2 }}
+{{- readFile $sy2 | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+    setTemplate:
+{{- $cf := printf "%s/values/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $cf }}
+{{- readFile $cf | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f := printf "%s/values/api-platform/tiles/_common.set.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $f }}
+{{- readFile $f | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/api-platform/tiles/%s.set.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
+{{- if isFile $f2 }}
+{{- readFile $f2 | fromYaml | toYaml | nindent 6 }}
 {{- end }}
 {{- $secretsPathRaster := printf "%s/values/api-platform/tiles/%s.secrets.yaml" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $secretsPathRaster }}
