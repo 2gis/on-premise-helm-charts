@@ -29,6 +29,8 @@
    (список доступных - `ls $HELMFILE_VALUES/environments/`). Поддерживаются расширения `.yaml.gotmpl`
    (шаблонизируется: `env "CHART_LOCATION"` и т.п.) и `.yaml`. Файла окружения нет - `-e` завершится
    ошибкой с указанием ожидаемого пути.
+   Пространство имён по умолчанию совпадает с именем окружения; чтобы установить сервисы в другое
+   пространство, задайте `namespace` в файле окружения.
    Секреты окружения - соседний файл `<env>.secrets.yaml` (helm-secrets/sops, опционален).
 
    **helmDefaults окружения (опционально).** Файл `$HELMFILE_VALUES/environments/<env>.helmdefaults.yaml.gotmpl`
@@ -43,23 +45,10 @@
    префиксы релизов/хостов). Секреты - соседний файл `_common.secrets.yaml` (sops, ниже
    приоритетом `<env>.secrets.yaml`). Файлы `_common` отсутствуют - слои просто не подключаются.
 
-   **Дефолты инсталляции (опционально).** Файл `$HELMFILE_VALUES/values/{group}/{svc}/_common.yaml.gotmpl`
-   подключается ко всем релизам сервиса перед env-файлом (при наличии). Порядок приоритетов для ключа
-   (низкий → высокий): shared values инсталлятора → `_common.yaml.gotmpl` → `{env}.yaml.gotmpl` →
-   `{env}.secrets.yaml`. В `_common` - только то, чего инсталлятор знать не может (хосты БД, креды S3/Kafka -
-   удобно шаблонизировать через `.Environment.Name`); дублировать ключи, которые shared values уже задают
-   осмысленно (resources, feature-flags), не следует - иначе обновления платформы не будут доходить до окружения.
-
-   **Проброс set-записей в релиз (опционально).** У каждого релиза есть слот `set:`, наполняемый из двух
-   опциональных файлов: `$HELMFILE_VALUES/values/{group}/{svc}/_common.set.yaml.gotmpl` (общий для
-   окружений) и `values/{group}/{svc}/<env>.set.yaml.gotmpl` (per-env). Содержимое — helmfile set-записи:
-   `- name: <values-путь>` с `value:` / `values:` (список) / `file:` (путь к файлу — транслируется в helm
-   `--set-file`; у helmfile CLI флага --set-file нет). Дубликат `name` между слоями разрешён —
-   приоритет last-wins: `<env>.set` перебивает `_common.set`, CLI `--set` перебивает оба.
-   Пустые слоты → `set: null`, helmfile пропускает.
-   Пример: kafka-сертификаты для async-релизов (`navi-back/_common-async.set.yaml.gotmpl`,
-   `navi-async-matrix/_common.set.yaml.gotmpl` — union для matrix и navi-vrp; сами сертификаты в
-   `$HELMFILE_VALUES/../certs/shared-kafka`, в git не хранятся).
+   **Слои values и set-записи.** Параметры релизов собираются из нескольких слоёв: файлы
+   инсталлятора, общие файлы, файлы сервиса и окружения, set-записи. Приоритеты, формат
+   set-файлов и метки релизов — в разделе
+   [Слои values и set-записи](#слои-values-и-set-записи).
 
 3. Заполните все значения с комментарием `# TODO` в скопированных файлах. Секреты
    (пароли, токены, лицензионный ключ) - в `*.secrets.yaml` файлах. Перед деплоем эти файлы шифруются через sops;
@@ -142,6 +131,111 @@
 **Префикс ingress-хостов.** Аналогично, DNS-имена ingress строятся из `ingressHostPrefix`
 (по умолчанию пусто): `{ingressHostPrefix}search-api.{{ domain }}`. Задайте в файле окружения
 или `_common.yaml.gotmpl` `- ingressHostPrefix: '{{ .Environment.Name }}-'`.
+
+## Слои values и set-записи
+
+В итоговые values релиза попадают несколько слоёв: файлы инсталлятора из репозитория и файлы
+пользователя из `$HELMFILE_VALUES`. Файлы пользователя:
+
+```
+$HELMFILE_VALUES/values/
+├── ingressAnnotations/{env}.yaml.gotmpl
+├── _common.values.yaml.gotmpl            # общий для всех сервисов
+├── _common.set.yaml.gotmpl               # общие set-записи
+└── {group}/
+    └── {svc}/
+        ├── _common.yaml.gotmpl           # общий слой сервиса
+        ├── _common.set.yaml
+        ├── _common.set.yaml.gotmpl
+        ├── {env}.yaml.gotmpl
+        ├── {env}.secrets.yaml
+        ├── {env}.set.yaml
+        └── {env}.set.yaml.gotmpl
+```
+
+Значения мержатся по порядку (чем ниже, тем выше приоритет; при конфликте побеждает более
+конкретный слой):
+
+1. `installer/dgctl/auto_values/{component}/general.yaml`
+2. `installer/helmfile/values/dgctl.yaml.gotmpl`
+3. `installer/helmfile/values/ingressAnnotations.yaml.gotmpl`
+4. `$HELMFILE_VALUES/values/ingressAnnotations/{env}.yaml.gotmpl`
+5. `installer/helmfile/values/{group}/{svc}.yaml.gotmpl` — базовые значения сервиса
+6. `$HELMFILE_VALUES/values/_common.values.yaml.gotmpl` — общий слой для всех сервисов
+7. `$HELMFILE_VALUES/values/{group}/{svc}/_common.yaml.gotmpl` — общий слой сервиса
+8. `$HELMFILE_VALUES/values/{group}/{svc}/{env}.yaml.gotmpl` — значения окружения
+9. `$HELMFILE_VALUES/values/{group}/{svc}/{env}.secrets.yaml` — секреты окружения
+
+Все перечисленные values- и set-файлы необязательны: отсутствующие просто пропускаются. Файл
+окружения `environments/<env>.yaml.gotmpl` обязателен (см. шаг 2). Отдельного общего файла на
+уровне группы (например, `values/{group}/_common.yaml.gotmpl`) сейчас нет — общий слой есть
+только для всех сервисов (`values/_common...`) или для конкретного сервиса
+(`values/{group}/{svc}/_common...`).
+
+В `_common.yaml.gotmpl` сервиса кладите только то, чего инсталлятор знать не может (хосты БД,
+креды S3/Kafka — удобно шаблонизировать через `.Environment.Name`); не дублируйте ключи, которые
+значения инсталлятора уже задают осмысленно (resources, feature-flags), иначе обновления
+платформы не будут доходить до окружения.
+
+**Дополнительные set-записи и values (опционально).** Релиз можно дополнить helmfile-записями
+`set` из файлов в `$HELMFILE_VALUES/values/{group}/{svc}/`. Есть три варианта:
+
+- `_common.set.yaml` и `<env>.set.yaml` — статические set-записи, подключаются в секцию `set`
+  без шаблонизации. Формат — YAML-список helmfile: элемент `- name: <путь-в-values>` и одно из
+  полей `value:` (скаляр), `values:` (список) или `file:` (путь к файлу; передаётся в helm как
+  `--set-file`, поскольку у CLI helmfile такого флага нет).
+- `_common.set.yaml.gotmpl` и `<env>.set.yaml.gotmpl` — то же самое, но содержимое рендерится
+  для каждого релиза отдельно, с доступом к `.Values` и `.Release`. Файл должен оставаться
+  валидным YAML-списком; для условий и циклов используйте values-шаблоны.
+- `values/_common.set.yaml.gotmpl` — общие set-записи для всех релизов (рендерятся для каждого
+  релиза, как `_common.set.yaml.gotmpl`; если файл существует).
+
+Для values-шаблонов, помимо `_common.yaml.gotmpl` и `<env>.yaml.gotmpl` сервиса, есть общий файл
+`$HELMFILE_VALUES/values/_common.values.yaml.gotmpl`: он подключается ко всем релизам как обычный
+шаблон values (доступны условия, циклы, вложенные структуры и `exec`).
+
+Set-слоты применяются в порядке: общий `values/_common.set.yaml.gotmpl` → `_common` сервиса →
+`<env>` сервиса; внутри одного слота при дублировании `name` побеждает последняя запись.
+Не задавайте один и тот же параметр в разных set-файлах: при пересечении результат определяется
+порядком применения слотов, а не «конкретностью» файла. Флаг `--set` командной строки перекрывает
+все set-файлы.
+
+Пример set-файлов — сертификаты Kafka для async-релизов: `navi-back/_common-async.set.yaml.gotmpl`
+и `navi-async-matrix/_common.set.yaml.gotmpl` (общий для matrix и navi-vrp). Сами сертификаты лежат
+в `$HELMFILE_VALUES/../certs/shared-kafka` и в git не хранятся.
+
+**Метки релиза.** В labels релизов, у которых есть ingress-формы, передаётся `ingressPaths` —
+список ingress-форм сервиса через запятую, например `"api.ingress,admin.ingress"`. В шаблонах
+значение доступно как `.Release.Labels.ingressPaths`.
+
+**Пример: аннотация ingress-класса через общий values-шаблон.** Если контроллер ingress требует
+аннотацию `kubernetes.io/ingress.class` (например, когда у него нет прав на чтение `IngressClass`),
+общий values-шаблон может собрать вложенную карту аннотаций по формам из `ingressPaths`:
+```gotmpl
+{{- $paths := index .Release.Labels "ingressPaths" | default "" -}}
+{{- if $paths -}}
+{{- exec "python3" (list (printf "%s/scripts/ingress_annotations.py" .Values.valuesPath) .Values.ingressClassName $paths) -}}
+{{- else -}}{}{{- end -}}
+```
+Скрипт `ingress_annotations.py` сохраните в `$HELMFILE_VALUES/scripts/`. Он делит `ingressPaths`
+по запятой и строит JSON-карту вида `{api: {ingress: {annotations: {kubernetes.io/ingress.class: <class>}}}}`,
+которую helmfile подставляет как values:
+```python
+#!/usr/bin/env python3
+# usage: ingress_annotations.py <ingressClassName> <ingressPaths>
+import json
+import sys
+
+cls, paths = sys.argv[1], sys.argv[2]
+result = {}
+for path in filter(None, (p.strip() for p in paths.split(','))):
+    node = result
+    for part in path.split('.'):
+        node = node.setdefault(part, {})
+    node.setdefault('annotations', {})['kubernetes.io/ingress.class'] = cls
+print(json.dumps(result))
+```
+В `example/` этот пример не входит — добавьте файлы в своё окружение при необходимости.
 
 ## Values для сервисов navi-back
 
