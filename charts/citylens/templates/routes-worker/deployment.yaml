@@ -12,7 +12,9 @@ metadata:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
+  {{- if not .Values.routes.worker.hpa.enabled }}
   replicas: {{ .Values.routes.worker.replicaCount }}
+  {{- end }}
   revisionHistoryLimit: {{ .Values.routes.worker.revisionHistoryLimit }}
   {{- if .Values.routes.strategy }}
   strategy:
@@ -143,9 +145,9 @@ spec:
                   key: busConfigSaslPassword
                   name: {{ include "citylens.routes.api.name" . }}-secret
             - name: BusConfig__SecurityInformation__SaslMechanism
-              value: {{ .Values.routes.worker.busConfig.securityInformation.saslMechanism | quote }}
+              value: {{ $.Values.kafka.saslMechanism | quote }}
             - name: BusConfig__SecurityInformation__SecurityProtocol
-              value: {{ .Values.routes.worker.busConfig.securityInformation.securityProtocol | quote }}
+              value: {{ $.Values.kafka.securityProtocol | quote }}
 
             - name: BusConfig__Consumers__AppEvents__Topic
               value: {{ .Values.kafka.topics.tracks | quote }}
@@ -165,6 +167,12 @@ spec:
               value: {{ $.Values.routes.tasksAssetSettings.plannedTasksAssetId | quote }}
             - name: TasksAssetSettings__CompletedTasksAssetId
               value: {{ $.Values.routes.tasksAssetSettings.completedTasksAssetId | quote }}
+            - name: TasksAssetSettings__MaxBatchSizeBytes
+              value: {{ $.Values.routes.tasksAssetSettings.maxBatchSizeBytes | quote }}
+            - name: TasksAssetSettings__RouteTaskBatchSize
+              value: {{ $.Values.routes.tasksAssetSettings.routeTaskBatchSize | quote }}
+            - name: TasksAssetSettings__RouteTaskJobIntervalMinutes
+              value: {{ $.Values.routes.tasksAssetSettings.routeTaskJobIntervalMinutes | quote }}
 
             - name: Clients__ProClient__Enabled
               value: "true"
@@ -194,3 +202,7 @@ spec:
               value: {{ $.Values.routes.features.tasksAssetEnabled | quote }}
             - name: Features__LicenseEnabled
               value: {{ $.Values.routes.features.licenseEnabled | quote }}
+            - name: Features__MapMatchingEnabled
+              value: {{ $.Values.routes.features.mapMatchingEnabled | quote }}
+            - name: Features__MapMatchingNavigationBuilderEnabled
+              value: {{ $.Values.routes.features.mapMatchingNavigationBuilderEnabled | quote }}
