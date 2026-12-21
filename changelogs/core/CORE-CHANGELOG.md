@@ -1,3 +1,16 @@
+## [2.15.0] (2026-12-21)
+
+#### Images
+```
+platform-id
+	- platform-id:1.5.0
+	+ platform-id:1.7.0
+styles-api
+	- styles-api:0.50.1
+	+ styles-api:0.53.4
+```
+[Full list of image versions](https://github.com/2gis/on-premise-helm-charts/blob/Core-2.15.0/changelogs/core/core_image_versions.txt)
+
 ## [2.14.0] (2026-12-02)
 
 #### Images
