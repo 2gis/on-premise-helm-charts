@@ -24,11 +24,11 @@ nginx:
     nginx.ingress.kubernetes.io/whitelist-source-range: "10.0.0.0/8"
   {{- end }}
 traefik:
-  cors: "{{ .Environment.Name }}-cors-headers@kubernetescrd"
-  proxy: "{{ .Environment.Name }}-buffering-limit@kubernetescrd"
-  corsGet: "{{ .Environment.Name }}-s3-cors-headers@kubernetescrd"
+  cors: "{{ .Values.namespace }}-cors-headers@kubernetescrd"
+  proxy: "{{ .Values.namespace }}-buffering-limit@kubernetescrd"
+  corsGet: "{{ .Values.namespace }}-s3-cors-headers@kubernetescrd"
   {{- if ne (index .Values "ingressVpnEnabled") false }}
-  vpn: "{{ .Environment.Name }}-allow-vpn-office@kubernetescrd"
+  vpn: "{{ .Values.namespace }}-allow-vpn-office@kubernetescrd"
   {{- end }}
 {{- end -}}
 
