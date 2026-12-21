@@ -13,6 +13,7 @@ releases:
     labels:
       group: core
       service: keys
+      ingressPaths: "api.ingress,admin.ingress"
     values:
       - {{ .Values.basePath }}/../dgctl/auto_values/core/general.yaml
       - {{ .Values.basePath }}/values/dgctl.yaml.gotmpl

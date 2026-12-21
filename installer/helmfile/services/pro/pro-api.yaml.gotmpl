@@ -13,6 +13,7 @@ releases:
     labels:
       group: pro
       service: pro-api
+      ingressPaths: "api.ingress,permissions.ingress,tasks.ingress"
     values:
       - {{ .Values.basePath }}/../dgctl/auto_values/pro/general.yaml
       - {{ .Values.basePath }}/values/dgctl.yaml.gotmpl

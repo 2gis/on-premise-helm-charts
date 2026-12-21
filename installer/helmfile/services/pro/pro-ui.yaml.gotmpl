@@ -12,6 +12,7 @@ releases:
     labels:
       group: pro
       service: pro-ui
+      ingressPaths: "ingress"
     values:
       - {{ .Values.basePath }}/../dgctl/auto_values/pro/general.yaml
       - {{ .Values.basePath }}/values/dgctl.yaml.gotmpl
