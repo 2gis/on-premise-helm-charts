@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: stat-api
+  - name: {{ .Values.releasePrefix }}stat-api
     chart: {{ .Values.chartLocation }}/stat-api
     version: {{ .Values.versionPlatform }}
     namespace: {{ .Values.namespace  }}

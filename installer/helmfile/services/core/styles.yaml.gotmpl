@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: styles-api
+  - name: {{ .Values.releasePrefix }}styles-api
     chart: {{ .Values.chartLocation }}/styles-api
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionCore }}

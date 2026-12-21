@@ -5,7 +5,7 @@ bases:
 ---
 releases:
   {{- if has (lower .Values.proxyMode) (list "navi" "full") }}
-  - name: traffic-proxy-navi
+  - name: {{ .Values.releasePrefix }}traffic-proxy-navi
     chart: {{ .Values.chartLocation }}/traffic-proxy
     namespace: {{ .Values.namespace }}
     version: {{ .Values.versionPlatform }}
@@ -43,7 +43,7 @@ releases:
   {{- end }}
 
   {{- if has (lower .Values.proxyMode) (list "map" "full") }}
-  - name: traffic-proxy-map
+  - name: {{ .Values.releasePrefix }}traffic-proxy-map
     chart: {{ .Values.chartLocation }}/traffic-proxy
     namespace: {{ .Values.namespace }}
     version: {{ .Values.versionPlatform }}

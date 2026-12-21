@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: navi-restrictions
+  - name: {{ .Values.releasePrefix }}navi-restrictions
     chart: {{ .Values.chartLocation }}/navi-restrictions
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionPlatform }}

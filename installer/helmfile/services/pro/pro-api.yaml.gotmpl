@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: pro-api
+  - name: {{ .Values.releasePrefix }}pro-api
     chart: {{ .Values.chartLocation }}/pro-api
     version: {{ .Values.versionPro }}
     namespace: {{ .Values.namespace  }}

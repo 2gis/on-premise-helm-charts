@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: minio
+  - name: {{ .Values.releasePrefix }}minio
     chart: {{ .Values.chartLocationBitnami }}/minio
     version: 17.0.21
     namespace: {{ .Values.namespace  }}

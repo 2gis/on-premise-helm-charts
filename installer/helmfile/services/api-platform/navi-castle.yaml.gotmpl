@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: navi-castle
+  - name: {{ .Values.releasePrefix }}navi-castle
     chart: {{ .Values.chartLocation }}/navi-castle
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionPlatform }}

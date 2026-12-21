@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: stat-receiver
+  - name: {{ .Values.releasePrefix }}stat-receiver
     chart: {{ .Values.chartLocation }}/stat-receiver
     version: {{ .Values.versionPlatform }}
     namespace: {{ .Values.namespace  }}

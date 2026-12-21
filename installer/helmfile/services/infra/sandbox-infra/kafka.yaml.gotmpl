@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: kafka
+  - name: {{ .Values.releasePrefix }}kafka
     chart: {{ .Values.chartLocationBitnami }}/kafka
     version: 31.5.0
     namespace: {{ .Values.namespace  }}

@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: update-manager
+  - name: {{ .Values.releasePrefix }}update-manager
     chart: {{ .Values.chartLocation }}/update-manager
     version: {{ .Values.versionCore }}
     namespace: {{ .Values.namespace }}
