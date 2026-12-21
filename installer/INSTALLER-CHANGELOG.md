@@ -20,20 +20,19 @@
 #### Changes
 - **Parallel deploys via helmfile layers** — layer directories merge into one state (releases
   run in parallel), sequential tracks and service-directory references order dependencies
-  (README, "Порядок и параллельность деплоя (слои и треки)"; пример —
+  (docs/deployment.md, "Порядок и параллельность деплоя (слои и треки)"; пример —
   `installer/helmfile/example/deploy/layered.yaml.gotmpl` + `.../deploy/layers/`)
-- **Universal per-release `set:` slots** — `values/{group}/{svc}/_common.set.yaml.gotmpl` +
-  `<env>.set.yaml.gotmpl`, arbitrary set-entries incl. `file:` → helm `--set-file`
-  (README, "Проброс set-записей в релиз")
+- **Universal per-release values/set slots** — shared and per-env set/values files
+  (docs/configuration.md, "Слои values и set-записи")
 - Environments are file-driven: a new environment = a new `$HELMFILE_VALUES/environments/<env>.yaml(.gotmpl)`,
   no helmfile edits (missing env file fails with the expected path)
 - Optional shared layers: `environments/_common.yaml.gotmpl`, `environments/_common.secrets.yaml`,
   `values/{group}/{svc}/_common.yaml.gotmpl`
 - **Release name prefix** (`releasePrefix`, default empty): set `- releasePrefix: '{{ .Environment.Name }}-'`
   in the env file or `environments/_common.yaml.gotmpl`; release names become `{prefix}keys`,
-  `{prefix}catalog-api`, etc (README, "Префикс имён релизов")
+  `{prefix}catalog-api`, etc (docs/configuration.md, "Префикс имён релизов")
 - **Ingress host prefix** (`ingressHostPrefix`, default empty): prepended to all `{service}.{domain}`
-  ingress hostnames (README, "Префикс ingress-хостов")
+  ingress hostnames (docs/configuration.md, "Префикс ingress-хостов")
 - Ingress `vpn` annotation group (source IP whitelist) can be disabled per environment:
   `ingressVpnEnabled: false` in the env file (default: enabled)
 - Per-environment `helmDefaults` override: optional `environments/<env>.helmdefaults.yaml.gotmpl`
@@ -45,6 +44,8 @@
 - Documented how to add custom releases outside the installer: `installer/helmfile/example/services/README.md`
 - Documented migration from a manual per-service helm installation to the installer (adopt existing
   releases in place, no data loss): `installer/docs/migration.md`
+- **Default namespace = environment name**
+- Fixed traefik middleware annotation prefixes to use the release namespace instead of the environment name
 
 ## [2026-12-02]
 
