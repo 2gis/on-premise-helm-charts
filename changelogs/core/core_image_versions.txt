@@ -6,9 +6,9 @@ license
 platform
 	platform-ui:1.51.0
 platform-id
-	platform-id:1.5.0
+	platform-id:1.7.0
 styles-api
-	styles-api:0.50.1
+	styles-api:0.53.4
 update-manager
 	dgctl:3.10.1
 	update-manager:3.10.1
