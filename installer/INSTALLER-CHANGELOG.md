@@ -1,3 +1,52 @@
+## [UNRELEASED]
+
+#### Supported versions
+
+| Component    | Version |
+| ------------ | ------- |
+| core         | 2.14.0  |
+| api-platform | 2.62.0  |
+| pro          | 2.6.1   |
+| citylens     | 2.3.0   |
+
+#### Breaking changes
+- Environment values files are now a flat map of values: `$HELMFILE_VALUES/environments/<env>.yaml(.gotmpl)`;
+  the `environments:/values:` wrapper is no longer supported (migration: unwrap the file)
+- The navi traffic-proxy release selector changed: `service=traffic-proxy` → `service=traffic-proxy-navi`.
+  Migration: `--selector family=traffic-proxy` (both releases) or `--selector service=traffic-proxy-navi`
+  (navi only). Release names, manifests and values are unchanged - no action required for upgrades,
+  except external automation that used the old selector
+
+#### Changes
+- **Parallel deploys via helmfile layers** — layer directories merge into one state (releases
+  run in parallel), sequential tracks and service-directory references order dependencies
+  (docs/deployment.md, "Порядок и параллельность деплоя (слои и треки)"; пример —
+  `installer/helmfile/example/deploy/layered.yaml.gotmpl` + `.../deploy/layers/`)
+- **Universal per-release values/set slots** — shared and per-env set/values files
+  (docs/configuration.md, "Слои values и set-записи")
+- Environments are file-driven: a new environment = a new `$HELMFILE_VALUES/environments/<env>.yaml(.gotmpl)`,
+  no helmfile edits (missing env file fails with the expected path)
+- Optional shared layers: `environments/_common.yaml.gotmpl`, `environments/_common.secrets.yaml`,
+  `values/{group}/{svc}/_common.yaml.gotmpl`
+- **Release name prefix** (`releasePrefix`, default empty): set `- releasePrefix: '{{ .Environment.Name }}-'`
+  in the env file or `environments/_common.yaml.gotmpl`; release names become `{prefix}keys`,
+  `{prefix}catalog-api`, etc (docs/configuration.md, "Префикс имён релизов")
+- **Ingress host prefix** (`ingressHostPrefix`, default empty): prepended to all `{service}.{domain}`
+  ingress hostnames (docs/configuration.md, "Префикс ingress-хостов")
+- Ingress `vpn` annotation group (source IP whitelist) can be disabled per environment:
+  `ingressVpnEnabled: false` in the env file (default: enabled)
+- Per-environment `helmDefaults` override: optional `environments/<env>.helmdefaults.yaml.gotmpl`
+  (helmDefaults fields only, e.g. `forceConflicts: true`); the sandbox example enables `forceConflicts`
+- Manifest pinning via `dgctlManifests` in the env file, resolved centrally in `values/dgctl.yaml.gotmpl`;
+  `dgctlStorage.region` is now read from values (default `US`)
+- navi-back releases carry a `family: navi-back` label (whole-family selector)
+- traffic-proxy releases carry a `family: traffic-proxy` label (whole-family selector)
+- Documented how to add custom releases outside the installer: `installer/helmfile/example/services/README.md`
+- Documented migration from a manual per-service helm installation to the installer (adopt existing
+  releases in place, no data loss): `installer/docs/migration.md`
+- **Default namespace = environment name**
+- Fixed traefik middleware annotation prefixes to use the release namespace instead of the environment name
+
 ## [2026-12-02]
 
 #### Supported versions
