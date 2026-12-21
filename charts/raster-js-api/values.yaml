@@ -17,10 +17,11 @@ dgctlDockerRegistry: ''
 # @param nodeSelector Kubernetes [node selectors](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodeselector).
 # @param affinity Kubernetes pod [affinity settings](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#node-affinity).
 # @param tolerations Kubernetes [tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/) settings.
+# @param hostAliases Kubernetes [host aliases](https://kubernetes.io/docs/tasks/network/customize-hosts-file-for-pods/).
 # @param podAnnotations Kubernetes [pod annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/).
 # @param podLabels Kubernetes [pod labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).
 # @param podSecurityContext Kubernetes [pod security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/).
-# @param securityContext Kubernetes [security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/).
+# @param containerSecurityContext Kubernetes [container security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/).
 # @param labels Custom labels to set to Deployment resource.
 # @param annotations Custom annotations to set to Deployment resource.
 # @param priorityClassName Kubernetes [Pod Priority](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/#priorityclass) class name.
@@ -37,15 +38,51 @@ fullnameOverride: ''
 nodeSelector: {}
 affinity: {}
 tolerations: []
+hostAliases: []
 podAnnotations: {}
 podLabels: {}
 podSecurityContext: {}
-securityContext: {}
+containerSecurityContext: {}
 labels: {}
 annotations: {}
 priorityClassName: ''
 initContainers: []
 sidecars: []
+
+
+# @section Probes settings
+
+# @param livenessProbe.enabled Enable livenessProbe.
+# @param livenessProbe.initialDelaySeconds Initial delay seconds for livenessProbe.
+# @param livenessProbe.periodSeconds Period seconds for livenessProbe.
+# @param livenessProbe.timeoutSeconds Timeout seconds for livenessProbe.
+# @param livenessProbe.failureThreshold Failure threshold for livenessProbe.
+# @param livenessProbe.successThreshold Success threshold for livenessProbe.
+# @param readinessProbe.enabled Enable readinessProbe.
+# @param readinessProbe.initialDelaySeconds Initial delay seconds for readinessProbe.
+# @param readinessProbe.periodSeconds Period seconds for readinessProbe.
+# @param readinessProbe.timeoutSeconds Timeout seconds for readinessProbe.
+# @param readinessProbe.failureThreshold Failure threshold for readinessProbe.
+# @param readinessProbe.successThreshold Success threshold for readinessProbe.
+# @param customLivenessProbe Override default liveness probe.
+# @param customReadinessProbe Override default readiness probe.
+
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 5
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 5
+  successThreshold: 1
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+customLivenessProbe: {}
+customReadinessProbe: {}
 
 
 # @section Deployment settings
@@ -99,11 +136,13 @@ strategy:
 # @param serviceAccount.create Specifies whether a service account should be created.
 # @param serviceAccount.annotations Annotations to add to the service account.
 # @param serviceAccount.name The name of the service account to use. If not set and create is true, a name is generated using the fullname template.
+# @param serviceAccount.automountServiceAccountToken Automount service account token.
 
 serviceAccount:
   create: false
   annotations: {}
   name: ''
+  automountServiceAccountToken: false
 
 
 # @section Service settings
