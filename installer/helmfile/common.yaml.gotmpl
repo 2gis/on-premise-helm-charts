@@ -109,6 +109,9 @@ values:
     versionPro: 2.6.1
     versionCitylens: 2.3.0
     kubeContext: default
+    # по умолчанию пространство имён совпадает с именем окружения;
+    # переопределяется ключом namespace в файле окружения
+    namespace: {{ .Environment.Name }}
     # префикс имён helm-релизов {env}-{service}; по умолчанию пусто (релизы без префикса).
     # Задать: - releasePrefix: '{{ .Environment.Name }}-' в файле окружения
     releasePrefix: ''
