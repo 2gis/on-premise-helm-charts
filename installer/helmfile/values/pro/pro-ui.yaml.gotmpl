@@ -10,7 +10,6 @@ ui:
     codeUrl: {{ $protocol }}://{{ .Values.proUiIngress }}/api/auth/code/
     identityProviderUrl: {{ $protocol }}://{{ .Values.platformIdIngress }}/realms/Pro/protocol/openid-connect/auth/
     oAuthApiUrl: {{ $protocol }}://{{ .Values.platformIdIngress }}/realms/Pro/protocol/openid-connect/
-  logLevel: error # possible options error, info, debug
 
   extraEnvVars:
     MAILER_API_TOKEN: '1'
