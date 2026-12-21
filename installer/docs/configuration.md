@@ -314,7 +314,8 @@ ingressController: traefik
 Поддержаны два типа `Ingress Controller`: `nginx` и `traefik`.
 Выбор осуществляется через переопределение переменной `ingressController`.
 
-Для управления аннотациями создан шаблон `installer/helmfile/values/ingressAnnotations.yaml.gotmpl`, который содержит:
+Наборы аннотаций определены в шаблоне
+[installer/helmfile/values/ingressAnnotations.yaml.gotmpl](../helmfile/values/ingressAnnotations.yaml.gotmpl):
 
 - `cors` - настройки политик кросс-доменных запросов (Cross-Origin Resource Sharing)
 - `proxy` - настройки проксирования (таймауты, лимиты тела запроса)
@@ -326,46 +327,19 @@ ingressController: traefik
 окружения `- ingressVpnEnabled: false` - тогда `whitelist-source-range` / middleware
 `*-allow-vpn-office` не навешиваются ни на один сервис.
 
-Для изменения состава навешиваемых аннотаций переопределите в шаблоне сервиса:
+Какой набор получает каждый сервис, задаётся через `pick` в values-файлах инсталлятора
+[installer/helmfile/values/{group}/{svc}.yaml.gotmpl](../helmfile/values/) - актуальный состав
+смотрите в этих файлах. Переопределить состав наборов для окружения можно в файле
+`$HELMFILE_VALUES/values/ingressAnnotations/{env}.yaml.gotmpl`: он подключается после базового
+шаблона аннотаций и переопределяет его значения (см. [Слои values и set-записи](#слои-values-и-set-записи)).
 
-```yaml
-{{- $annotations := pick .Values.ingressAnnotations.nginx "cors" "vpn" "proxy" -}}
-```
-
-Для `nginx` получим список аннотаций:
-```
-  annotations:
-    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
-    nginx.ingress.kubernetes.io/cors-allow-headers: DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization,x-share-token,X-Company-Id,X-Session-ID
-    nginx.ingress.kubernetes.io/cors-allow-methods: GET, PUT, POST, DELETE, PATCH, OPTIONS
-    nginx.ingress.kubernetes.io/cors-allow-origin: '*'
-    nginx.ingress.kubernetes.io/enable-cors: "true"
-    nginx.ingress.kubernetes.io/proxy-body-size: 100m
-    nginx.ingress.kubernetes.io/proxy-connect-timeout: "120"
-    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
-    nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
-    nginx.ingress.kubernetes.io/whitelist-source-range: 10.0.0.0/8
-```
-
-Для `traefik` получаем помержанную строку со списком необходимых `middlewares`, в том порядке, который указан для `pick`:
-
-```yaml
-  annotations:
-    traefik.ingress.kubernetes.io/router.middlewares: partner-cors-headers@kubernetescrd,partner-buffering-limit@kubernetescrd,partner-allow-vpn-office@kubernetescrd
-```
+Для `nginx` выбранные наборы мержатся в карту аннотаций ingress. Для `traefik` формируется одна
+аннотация `traefik.ingress.kubernetes.io/router.middlewares` со списком middleware; имена
+сортируются по алфавиту.
 
 **Важно:**
-- Имена middleware должны совпадать с теми, что определены в `extraObjects` вашего `infra/traefik/<env>.yaml.gotmpl`
-- Middleware становится доступен как `<namespace>-<name>@kubernetescrd`
-
-Для каждого сервиса можно выбрать нужный набор middleware через `pick`:
-
-| Сервис | Middleware (traefik) | Назначение |
-|---|---|---|
-| `keys-admin` | `cors + proxy + vpn` | Полный доступ с VPN-ограничением |
-| `platform` | `vpn` | Только VPN (публичный доступ не нужен) |
-| `catalog` | `cors + proxy + vpn` | Полный доступ |
-| `styles` | `cors + proxy` | CORS + proxy, без VPN |
-| `tiles` | `cors` | Только CORS (минимальные настройки) |
-| `pro-ui`, `pro-api` | `cors + proxy` | CORS + proxy, без VPN |
-| `haproxy` | `corsGet` | Только GET для S3 |
+- Имена middleware должны совпадать с теми, что определены в `extraObjects` файла
+  [installer/helmfile/values/infra/traefik.yaml.gotmpl](../helmfile/values/infra/traefik.yaml.gotmpl)
+  или вашего `$HELMFILE_VALUES/values/infra/traefik/<env>.yaml.gotmpl`
+- Middleware становится доступен как `<namespace>-<name>@kubernetescrd`; префикс - пространство
+  имён релиза traefik (по умолчанию совпадает с именем окружения)
