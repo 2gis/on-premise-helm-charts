@@ -27,6 +27,14 @@ To learn more about configuration, architecture, and requirements, see the offic
 | `fullnameOverride`              | Base fullname to use in all the Kubernetes entities deployed by this chart.                                                                                               | `""`    |
 | `podAnnotations`                | Kubernetes [pod annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/).                                                             | `{}`    |
 | `podLabels`                     | Kubernetes [pod labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).                                                                       | `{}`    |
+| `hostAliases`                   | Kubernetes [host aliases](https://kubernetes.io/docs/tasks/network/customize-hosts-file-for-pods/).                                                                       | `[]`    |
+| `labels`                        | Custom labels to set to the Deployment resource.                                                                                                                          | `{}`    |
+| `annotations`                   | Custom annotations to set to the Deployment resource.                                                                                                                     | `{}`    |
+| `podSecurityContext`            | Kubernetes [pod security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/).                                                            | `{}`    |
+| `securityContext`               | Kubernetes [container security context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/).                                                      | `{}`    |
+| `priorityClassName`             | Kubernetes [Pod Priority](https://kubernetes.io/docs/concepts/scheduling-eviction/pod-priority-preemption/#priorityclass) class name.                                     | `""`    |
+| `initContainers`                | Additional init containers.                                                                                                                                               | `[]`    |
+| `sidecars`                      | Additional sidecar containers.                                                                                                                                            | `[]`    |
 | `nodeSelector`                  | Kubernetes [node selectors](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodeselector).                                                       | `{}`    |
 | `affinity`                      | Kubernetes pod [affinity settings](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#node-affinity).                                               | `{}`    |
 | `tolerations`                   | Kubernetes [tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/) settings.                                                         | `[]`    |
@@ -67,6 +75,15 @@ To learn more about configuration, architecture, and requirements, see the offic
 | `strategy.rollingUpdate.maxUnavailable` | Maximum number of pods that can be created over the desired number of pods when doing [rolling update](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment). | `0`             |
 | `strategy.rollingUpdate.maxSurge`       | Maximum number of pods that can be unavailable during the [rolling update](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment) process.                     | `1`             |
 
+### Service account settings
+
+| Name                                          | Description                                                                                                             | Value   |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------- |
+| `serviceAccount.create`                       | Specifies whether a service account should be created.                                                                  | `false` |
+| `serviceAccount.annotations`                  | Annotations to add to the service account.                                                                              | `{}`    |
+| `serviceAccount.name`                         | The name of the service account to use. If not set and create is true, a name is generated using the fullname template. | `""`    |
+| `serviceAccount.automountServiceAccountToken` | Automount service account token.                                                                                        | `false` |
+
 ### Service settings
 
 | Name                  | Description                                                                                                                    | Value       |
@@ -78,14 +95,15 @@ To learn more about configuration, architecture, and requirements, see the offic
 
 ### Kubernetes [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) settings
 
-| Name                                 | Description                               | Value                           |
-| ------------------------------------ | ----------------------------------------- | ------------------------------- |
-| `ingress.enabled`                    | If Ingress is enabled for the service.    | `false`                         |
-| `ingress.className`                  | Name of the Ingress controller class.     | `nginx`                         |
-| `ingress.hosts[0].host`              | Hostname for the Ingress service.         | `traffic-proxy-api.example.com` |
-| `ingress.hosts[0].paths[0].path`     | Path of the host for the Ingress service. | `/`                             |
-| `ingress.hosts[0].paths[0].pathType` | Type of the path for the Ingress service. | `Prefix`                        |
-| `ingress.tls`                        | TLS configuration                         | `[]`                            |
+| Name                                 | Description                                                                                                                                                                                                                                                                                                          | Value                           |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `ingress.enabled`                    | If Ingress is enabled for the service.                                                                                                                                                                                                                                                                               | `false`                         |
+| `ingress.className`                  | Name of the Ingress controller class.                                                                                                                                                                                                                                                                                | `nginx`                         |
+| `ingress.networkPolicyPeer`          | Controller peer appended when both Ingress and ingress NetworkPolicy are enabled. Defaults to ingress-nginx controller Pods in the release namespace. For a controller in another namespace, set namespaceSelector and podSelector in this same peer; both must match. Must not be null when both flags are enabled. | `{}`                            |
+| `ingress.hosts[0].host`              | Hostname for the Ingress service.                                                                                                                                                                                                                                                                                    | `traffic-proxy-api.example.com` |
+| `ingress.hosts[0].paths[0].path`     | Path of the host for the Ingress service.                                                                                                                                                                                                                                                                            | `/`                             |
+| `ingress.hosts[0].paths[0].pathType` | Type of the path for the Ingress service.                                                                                                                                                                                                                                                                            | `Prefix`                        |
+| `ingress.tls`                        | TLS configuration                                                                                                                                                                                                                                                                                                    | `[]`                            |
 
 ### Limits
 
@@ -103,6 +121,18 @@ To learn more about configuration, architecture, and requirements, see the offic
 | `pdb.enabled`        | If PDB is enabled for the service.                   | `true` |
 | `pdb.minAvailable`   | How many pods must be available after the eviction.  | `""`   |
 | `pdb.maxUnavailable` | How many pods can be unavailable after the eviction. | `1`    |
+
+### Kubernetes [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) settings
+
+| Name                                               | Description                                                                                                                                                                                                                                                                          | Value   |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| `networkPolicy.ingress.enabled`                    | Restrict incoming traffic to the configured Pod ports from authorized clients. Allows client Pods labeled `<fullname>-client: "true"` and configured additional peers. No policy is created when both directions are disabled.                                                       | `false` |
+| `networkPolicy.ingress.ports`                      | NetworkPolicy ingress port maps (`port`, optional `protocol` and `endPort`). The default named `http` port matches the container port. If the list is empty, the library falls back to `service.port`, which does not match the traffic-proxy container port and should not be used. |         |
+| `networkPolicy.ingress.ports[0].port`              | Pod port name or number used by the first ingress rule. The default `http` port matches the container port.                                                                                                                                                                          | `http`  |
+| `networkPolicy.ingress.explicitNamespacesSelector` | Namespace selector combined with the default client Pod selector. If empty, only clients in the release namespace are allowed.                                                                                                                                                       | `{}`    |
+| `networkPolicy.ingress.additionalRules`            | Additional peers allowed to access the policy ports. These are entries in `from`, not complete ingress rules. User peers are preserved; `ingress.networkPolicyPeer` is appended only when both Ingress and ingress NetworkPolicy are enabled, unless already present.                | `[]`    |
+| `networkPolicy.egress.enabled`                     | Restrict outgoing traffic using `networkPolicy.egress.config`. An empty list denies all outgoing traffic, including DNS. With only egress enabled, this policy does not restrict incoming traffic.                                                                                   | `false` |
+| `networkPolicy.egress.config`                      | Complete NetworkPolicy egress rules. Include DNS and any required destinations when egress restrictions are enabled.                                                                                                                                                                 | `[]`    |
 
 
 ## Maintainers

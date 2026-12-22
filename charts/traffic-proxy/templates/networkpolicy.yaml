@@ -1,0 +1,19 @@
+{{- $context := . -}}
+{{- $ingress := .Values.ingress | default dict -}}
+{{- $networkPolicy := .Values.networkPolicy | default dict -}}
+{{- $policyIngress := $networkPolicy.ingress | default dict -}}
+{{- $policyEgress := $networkPolicy.egress | default dict -}}
+
+{{- if or $policyIngress.enabled $policyEgress.enabled -}}
+  {{- if and $ingress.enabled $policyIngress.enabled -}}
+    {{- $peer := required "ingress.networkPolicyPeer is required when Ingress and ingress NetworkPolicy are enabled" $ingress.networkPolicyPeer -}}
+    {{- $rules := $policyIngress.additionalRules | default (list) -}}
+    {{- if not (has $peer $rules) -}}
+      {{- $values := deepCopy .Values -}}
+      {{- $_ := set $values.networkPolicy.ingress "additionalRules" (append $rules $peer) -}}
+      {{- $context = omit . "Values" -}}
+      {{- $_ := set $context "Values" $values -}}
+    {{- end -}}
+  {{- end -}}
+  {{- template "generic-chart.networkPolicy.tpl" $context -}}
+{{- end -}}
