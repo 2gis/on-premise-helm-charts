@@ -51,7 +51,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | Name               | Description | Value                        |
 | ------------------ | ----------- | ---------------------------- |
 | `image.repository` | Repository  | `2gis-on-premise/navi-front` |
-| `image.tag`        | Tag         | `1.31.3`                     |
+| `image.tag`        | Tag         | `1.32.0`                     |
 | `image.pullPolicy` | Pull Policy | `IfNotPresent`               |
 
 ### Navi-Front service settings
@@ -174,6 +174,21 @@ To learn more about configuration, architecture, and requirements, see the offic
 | `carroutingLocation` | Override for default /carrouting                                                                 | `""`  |
 | `hullLocation`       | Override for default /get_hull                                                                   | `""`  |
 | `multimodLocation`   | Override for default /ctx_multi_mod and /find_platforms if enabled with `front.multimod.enabled` | `""`  |
+
+### RPS Limiter sidecar
+
+| Name                                           | Description                                                                                                 | Value   |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------- |
+| `rpsLimit.enabled`                             | Add RPS Limiter sidecar. Configure `service.targetPort` in the consuming values to send traffic through it. | `false` |
+| `rps-limit.resources.requests.cpu`             | Sidecar CPU request                                                                                         | `100m`  |
+| `rps-limit.resources.requests.memory`          | Sidecar memory request                                                                                      | `64Mi`  |
+| `rps-limit.resources.limits.cpu`               | Sidecar CPU limit                                                                                           | `1000m` |
+| `rps-limit.resources.limits.memory`            | Sidecar memory limit                                                                                        | `256Mi` |
+| `rps-limit.tuning.transport.idle_conn_timeout` | Idle connection timeout for the sidecar upstream pool; must be shorter than nginx keepalive_timeout (10s)   | `8s`    |
+| `rps-limit.metrics.enabled`                    | Expose Prometheus metrics on `limit-metrics` port (9090)                                                    | `true`  |
+| `rps-limit.target`                             | Address the sidecar proxies to. If empty, `localhost:<front.port>` is used                                  | `""`    |
+| `rps-limit.passthroughKeys`                    | API keys bypassing limits                                                                                   | `[]`    |
+| `rps-limit.paths`                              | Rate limited routes, see the library chart README. Empty list makes the sidecar a transparent proxy         | `[]`    |
 
 ## Maintainers
 

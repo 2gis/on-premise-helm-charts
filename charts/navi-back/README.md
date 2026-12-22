@@ -67,7 +67,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | Name               | Description | Value                       |
 | ------------------ | ----------- | --------------------------- |
 | `image.repository` | Repository  | `2gis-on-premise/navi-back` |
-| `image.tag`        | Tag         | `7.66.0.2`                  |
+| `image.tag`        | Tag         | `7.66.0.5`                  |
 | `image.pullPolicy` | Pull Policy | `IfNotPresent`              |
 
 ### Navi-Back application settings
@@ -409,14 +409,10 @@ To learn more about configuration, architecture, and requirements, see the offic
 
 ### Traffic lights processing. Leave with defaults, FOR FUTURE RELEASE
 
-| Name                                 | Description                                                             | Value   |
-| ------------------------------------ | ----------------------------------------------------------------------- | ------- |
-| `trafficLights.enabled`              | If traffic lights processing enabled                                    | `false` |
-| `trafficLights.projects`             | List of projects, for which traffic lights are processed                | `[]`    |
-| `trafficLights.kafka.topic`          | Topic to use for traffic lights processing                              | `""`    |
-| `trafficLights.kafka.enabled`        | If traffic lights processing kafka used                                 | `false` |
-| `trafficLights.kafka.properties`     | Properties as supported by librdkafka, see `kafka` section and comments |         |
-| `trafficLights.kafka.fileProperties` | Properties stored in file, see `kafka` section and comments             | `{}`    |
+| Name                     | Description                                              | Value   |
+| ------------------------ | -------------------------------------------------------- | ------- |
+| `trafficLights.enabled`  | If traffic lights processing enabled                     | `false` |
+| `trafficLights.projects` | List of projects, for which traffic lights are processed | `[]`    |
 
 ### Road locks processing. Leave with defaults, FOR FUTURE RELEASE
 

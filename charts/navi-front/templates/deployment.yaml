@@ -1,4 +1,14 @@
 {{- define "navi-front.deployment" }}
+{{- $limitContainer := dict }}
+{{- if .Values.rpsLimit.enabled }}
+{{- $limitContainer = include "rps-limit.container" . | fromYamlArray | first }}
+{{- $frontPort := int .Values.front.port }}
+{{- range $limitContainer.ports }}
+{{- if eq (int .containerPort) $frontPort }}
+{{- fail (printf "front.port %d conflicts with the RPS Limiter port %s" $frontPort .name) }}
+{{- end }}
+{{- end }}
+{{- end }}
 spec:
   template:
     metadata:
@@ -6,6 +16,9 @@ spec:
         checksum/configBase: {{ include (print $.Template.BasePath "/configmap-base.yaml") . | sha256sum }}
         {{- if or .Values.serverBlock .Values.locationsBlock }}
         checksum/configExtra: {{ include (print $.Template.BasePath "/configmap-extra.yaml") . | sha256sum }}
+        {{- end }}
+        {{- if .Values.rpsLimit.enabled }}
+        checksum/configRpsLimit: {{ include (print $.Template.BasePath "/configmap-rps-limit.yaml") . | sha256sum }}
         {{- end }}
     spec:
       volumes:
@@ -29,6 +42,9 @@ spec:
       {{- if .Values.nginx.customConfigPath }}
       - name: nginx-custom-config-path
         emptyDir: {}
+      {{- end }}
+      {{- if .Values.rpsLimit.enabled }}
+      {{- include "rps-limit.volume" . | nindent 6 }}
       {{- end }}
       containers:
         - name: {{ include "generic-chart.containerName" . }}
@@ -91,7 +107,7 @@ spec:
           {{- end }}
           ports:
             - name: http
-              containerPort: 8080
+              containerPort: {{ .Values.front.port | int }}
               protocol: TCP
           lifecycle:
             preStop:
@@ -124,6 +140,9 @@ spec:
             {{- end }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+        {{- if .Values.rpsLimit.enabled }}
+        {{- list $limitContainer | toYaml | nindent 8 }}
+        {{- end }}
         {{- if .Values.sidecars }}
         {{- include "tplvalues.render" ( dict "value" .Values.sidecars "context" $) | nindent 8 }}
         {{- end }}

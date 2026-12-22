@@ -6,6 +6,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 * [On-Premise API Platform Overview](https://docs.2gis.com/en/on-premise-api-platform/overview/summary)
 * [Navigation API Documentation](https://docs.2gis.com/en/on-premise-api-platform/architecture/navigation)
 
+
 ## Values
 
 ### Docker Registry settings
@@ -89,7 +90,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `castle.image.repository`              | Navi-Castle service image repository.                                                                                                                                                                                                          | `2gis-on-premise/navi-castle`                                                                                   |
 | `castle.image.pullPolicy`              | Navi-Castle service pull policy.                                                                                                                                                                                                               | `IfNotPresent`                                                                                                  |
-| `castle.image.tag`                     | Navi-Castle service image tag.                                                                                                                                                                                                                 | `1.13.2`                                                                                                        |
+| `castle.image.tag`                     | Navi-Castle service image tag.                                                                                                                                                                                                                 | `1.14.0`                                                                                                        |
 | `castle.castleDataPath`                | Path to the data directory.                                                                                                                                                                                                                    | `/opt/castle/data`                                                                                              |
 | `castle.excludeProjects`               | Array of project labels to exclude                                                                                                                                                                                                             | `[]`                                                                                                            |
 | `castle.restrictions`                  | Section ignored if castle.restriction.enabled=false                                                                                                                                                                                            |                                                                                                                 |
@@ -116,7 +117,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | --------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------- |
 | `nginx.port`                      | HTTP port on which Navi-Front will be listening.                                            | `8080`                       |
 | `nginx.image.repository`          | Navi-Front image repository.                                                                | `2gis-on-premise/navi-front` |
-| `nginx.image.tag`                 | Navi-Front image tag.                                                                       | `1.31.3`                     |
+| `nginx.image.tag`                 | Navi-Front image tag.                                                                       | `1.32.0`                     |
 | `nginx.nodeHeader`                | Enable header with node name (X-Node).                                                      | `false`                      |
 | `nginx.locationsBlock`            | Optional nginx config block with additional locations                                       | `""`                         |
 | `nginx.customConfigPath`          | Path to custom nginx config file. If set, default config will be ignored.                   | `""`                         |

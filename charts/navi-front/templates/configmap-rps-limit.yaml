@@ -1,0 +1,9 @@
+{{- /*
+A fixed numeric Service targetPort can reach both Pod revisions during rollout:
+nginx listens on that port without the limiter; when enabled, the limiter takes
+over the port and proxies to nginx on front.port by default.
+*/ -}}
+{{- if .Values.rpsLimit.enabled }}
+{{- $rpsLimitConfigCtx := merge (dict "__custom__" (include "navi-front.rpsLimitCustom" . | fromYaml)) . }}
+{{ include "rps-limit.configMap" $rpsLimitConfigCtx }}
+{{- end }}
