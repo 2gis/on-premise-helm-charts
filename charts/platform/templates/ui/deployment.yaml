@@ -25,6 +25,9 @@ spec:
     metadata:
       annotations:
         checksum/secret: {{ (include (print $.Template.BasePath "/ui/secret.yaml") . | fromYaml).data | toYaml | sha256sum }}
+        {{- if .Values.customCAs.bundle }}
+        checksum/custom-ca: {{ (include (print $.Template.BasePath "/ui/configmap-ca.yaml") . | fromYaml).data | toYaml | sha256sum }}
+        {{- end }}
         {{- with .Values.ui.podAnnotations }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -54,6 +57,10 @@ spec:
           resources:
             {{- toYaml .Values.ui.resources | nindent 12 }}
           env:
+            {{- if .Values.customCAs.bundle }}
+            - name: NODE_EXTRA_CA_CERTS
+              value: /usr/local/share/ca-certificates/custom-ca.crt
+            {{- end }}
             {{- if .Values.ui.oauth.clientSecret }}
             - name: OAUTH_CLIENT_SECRET
               valueFrom:
@@ -217,6 +224,19 @@ spec:
             - name: BANNERS_CONFIG_PATH
               value: {{ .Values.ui.infoBanners.configPath | quote }}
             {{- end }}
+          {{- if .Values.customCAs.bundle }}
+          volumeMounts:
+            - name: custom-ca
+              mountPath: /usr/local/share/ca-certificates/custom-ca.crt
+              subPath: custom-ca.crt
+              readOnly: true
+          {{- end }}
+      {{- if .Values.customCAs.bundle }}
+      volumes:
+        - name: custom-ca
+          configMap:
+            name: {{ include "platform.ui.name" . }}-ca
+      {{- end }}
       {{- with .Values.ui.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
