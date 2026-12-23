@@ -57,7 +57,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | ------------------ | ----------- | ---------------------------- |
 | `image.repository` | Repository  | `2gis-on-premise/navi-front` |
 | `image.pullPolicy` | Pull Policy | `IfNotPresent`               |
-| `image.tag`        | Tag         | `1.31.3`                     |
+| `image.tag`        | Tag         | `1.32.0`                     |
 
 ### Strategy settings
 

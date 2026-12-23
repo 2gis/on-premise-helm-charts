@@ -134,6 +134,15 @@ data:
             {{- (.Values.requestsSignCheck).keys | mustToPrettyJson | nindent 12 }}
         }
         {{- end }}
+        {{ println "," }}
+        "disabled_features": {
+          "simple_binary": {{ .Values.router.disabledFeatures.simpleBinary | default false }}
+        }
+        {{ println "," }}
+        "rps_limiter": {
+          "enabled": {{ .Values.router.rpsLimiter.enabled | default false }},
+          "dry_run_mode": {{ .Values.router.rpsLimiter.dryRunMode | default false }}
+        }
       }
     }
   rules.conf: |-

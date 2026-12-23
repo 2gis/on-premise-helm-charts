@@ -38,7 +38,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | Name               | Description | Value                         |
 | ------------------ | ----------- | ----------------------------- |
 | `image.repository` | Repository  | `2gis-on-premise/navi-router` |
-| `image.tag`        | Tag         | `6.44.0.8`                    |
+| `image.tag`        | Tag         | `6.45.0.7`                    |
 | `image.pullPolicy` | Pull Policy | `IfNotPresent`                |
 
 ### Navi-Router service settings
@@ -68,6 +68,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | `router.telemetry.maxQueueSize`                            | Max number of buffered spans                                                                                                               | `2048`                                   |
 | `router.telemetry.scheduleDelayMillis`                     | Interval of export of the buffered spans, ms                                                                                               | `500`                                    |
 | `router.telemetry.maxExportBatchSize`                      | Max number of spans sent to the exporter in a single export call                                                                           | `512`                                    |
+| `router.disabledFeatures.simpleBinary`                     | Simple requests in binary format will be rejected                                                                                          | `false`                                  |
 | `router.localRestrictions.distanceBetweenPointsKm`         | Max allowed distance between points                                                                                                        |                                          |
 | `router.localRestrictions.pointsCount`                     | Max allowed points count                                                                                                                   |                                          |
 | `router.localRestrictions.matrixSize`                      | Max allowed matrix size                                                                                                                    |                                          |

@@ -223,3 +223,12 @@ Get jaeger nginx config path
 {{- end }}
 {{- $jaegerConfig }}
 {{- end -}}
+
+{{/*
+Overrides for rps-limit library helpers, passed as `__custom__` block of the context:
+the sidecar proxies to nginx on front.port unless rps-limit.target is set
+*/}}
+{{- define "navi-front.rpsLimitCustom" -}}
+rps-limit:
+  target: {{ (index .Values "rps-limit" | default dict).target | default (printf "localhost:%d" (int .Values.front.port)) | quote }}
+{{- end -}}

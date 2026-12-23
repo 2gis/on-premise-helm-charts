@@ -578,3 +578,28 @@ Calculate maximum processing time
   {{- end }}
   {{- $result }}
 {{- end }}
+
+{{/*
+Renders kafka.distanceMatrix.topics as JSON list for the "distance_matrix_topics" config section
+and validates that kafka.handlersNumber is enough for all enabled (priority != 0) topics.
+Context (dict):
+  topics         - list of kafka.distanceMatrix.topics entries
+  handlersNumber - kafka.handlersNumber
+Usage: include "config.distanceMatrixTopics" (dict "topics" .Values.kafka.distanceMatrix.topics "handlersNumber" .Values.kafka.handlersNumber)
+*/}}
+{{- define "config.distanceMatrixTopics" -}}
+{{- $topics := list -}}
+{{- $enabled := 0 -}}
+{{- range .topics -}}
+{{- $topic := dict "task_topic" (.taskTopic | required "kafka.distanceMatrix.topics[].taskTopic is not set") -}}
+{{- if hasKey . "priority" }}{{- $_ := set $topic "priority" (.priority | int) -}}{{- end -}}
+{{- if .metricTag }}{{- $_ := set $topic "metric_tag" .metricTag -}}{{- end -}}
+{{- if .statusTopic }}{{- $_ := set $topic "status_topic" .statusTopic -}}{{- end -}}
+{{- if or (not (hasKey . "priority")) (ne (.priority | int) 0) }}{{- $enabled = add1 $enabled -}}{{- end -}}
+{{- $topics = append $topics $topic -}}
+{{- end -}}
+{{- if lt (.handlersNumber | int) $enabled -}}
+{{- fail (printf "kafka.handlersNumber (%d) must be not less than the number of enabled kafka.distanceMatrix.topics (%d): increase it or disable unneeded topics with priority: 0" (.handlersNumber | int) $enabled) -}}
+{{- end -}}
+{{- mustToPrettyJson $topics -}}
+{{- end -}}
