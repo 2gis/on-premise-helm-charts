@@ -37,7 +37,7 @@ dgctlStorage:
 
 image:
   repository: 2gis-on-premise/twins-api
-  tag: 1.23.6
+  tag: 1.24.2
   pullPolicy: IfNotPresent
 
 # @section API service settings
