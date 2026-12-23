@@ -65,7 +65,7 @@ spec:
         secret:
           secretName: {{ include "generic-chart.fullname" . }}-secret
       {{- end }}
-      {{- range $section := list "routesharing" "trafficLights" "roadLocks" "stateTransmitter" "requestSaving" }}
+      {{- range $section := list "routesharing" "roadLocks" "stateTransmitter" "requestSaving" }}
       {{- with $ }}
       {{- if $section | get .Values | dig "kafka" "fileProperties" (dict) }}
       - name: {{ include "generic-chart.fullname" . }}-{{ $section }}-secret
@@ -80,11 +80,7 @@ spec:
       {{- end }}
       {{- if .Values.naviback.hierarchies.enabled }}
       - name: hierarchies-volume
-        {{- if .Values.naviback.hierarchies.volume }}
-        {{- toYaml .Values.naviback.hierarchies.volume | nindent 8 }}
-        {{- else }}
         emptyDir: {}
-        {{- end }}{{- /* if .Values.naviback.hierarchies.volume */}}
       {{- end }}{{- /* .Values.naviback.hierarchies.enabled */}}
       {{- if .Values.extraVolumes }}
       {{- include "tplvalues.render" (dict "value" .Values.extraVolumes "context" $) | nindent 6 }}
@@ -221,7 +217,7 @@ spec:
             - name: {{ include "generic-chart.fullname" . }}-secret
               mountPath: {{ printf "%s/secret/" .Values.naviback.configFilepath | quote }}
             {{- end }}
-            {{- range $section := list "routesharing" "trafficLights" "roadLocks"  "stateTransmitter" "requestSaving" }}
+            {{- range $section := list "routesharing" "roadLocks"  "stateTransmitter" "requestSaving" }}
             {{- with $ }}
             {{- if $section | get .Values | dig "kafka" "fileProperties" (dict) }}
             - name: {{ include "generic-chart.fullname" . }}-{{ $section }}-secret
