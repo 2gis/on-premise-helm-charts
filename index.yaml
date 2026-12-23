@@ -116,6 +116,20 @@ entries:
   catalog-api:
   - apiVersion: v2
     appVersion: 3.699.0
+    created: "2026-12-23T13:50:10.832699203Z"
+    description: A Helm chart for Kubernetes to deploy Catalog APIs
+    digest: 3e3fa29861f14d389a17ab846ad9b0457f2d26044579b9571783da46abd556d3
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: catalog-api
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/catalog-api-2.63.0/catalog-api-2.63.0.tgz
+    version: 2.63.0
+  - apiVersion: v2
+    appVersion: 3.699.0
     created: "2026-12-02T14:56:50.938573227Z"
     description: A Helm chart for Kubernetes to deploy Catalog APIs
     digest: 596b800aba414b0014ee96ef3228ca43547fb1d197f86de6de46fe99f1f7c585
@@ -3706,6 +3720,21 @@ entries:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/floors-api-1.9.1/floors-api-1.9.1.tgz
     version: 1.9.1
   generic-chart:
+  - apiVersion: v2
+    created: "2026-12-23T13:50:11.089332053Z"
+    description: Generic library Helm chart for 2Gis
+    digest: b7c11288ff41dbacbb521611ab846b95e833abd22e8bbfb2bcfc82be6a6d1fde
+    keywords:
+    - library
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: generic-chart
+    type: library
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/generic-chart-2.63.0/generic-chart-2.63.0.tgz
+    version: 2.63.0
   - apiVersion: v2
     created: "2026-12-02T14:56:51.158886472Z"
     description: Generic library Helm chart for 2Gis
@@ -9560,6 +9589,20 @@ entries:
     version: 1.4.7
   mapgl-js-api:
   - apiVersion: v2
+    appVersion: 1.84.1
+    created: "2026-12-23T13:50:11.308055918Z"
+    description: Basic WebGL map chart template for 2GIS On-Premise
+    digest: fab84892f6ce73f6bd5681b6645ad4d8802d755e5ec34b8feb3602fd89b6554b
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: mapgl-js-api
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/mapgl-js-api-2.63.0/mapgl-js-api-2.63.0.tgz
+    version: 2.63.0
+  - apiVersion: v2
     appVersion: 1.82.0
     created: "2026-12-02T14:56:51.448852037Z"
     description: Basic WebGL map chart template for 2GIS On-Premise
@@ -11060,6 +11103,24 @@ entries:
   navi-async-grpc-proxy:
   - apiVersion: v2
     appVersion: 1.3.1
+    created: "2026-12-23T13:50:11.561156415Z"
+    description: Deployment for Navi async-grpc-proxy service
+    digest: bba65784f2cf272127a05099514a08b13c1f4897c367538a61f42d37051a6c16
+    keywords:
+    - navi
+    - dm-async-matrix
+    - async-grpc-proxy
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: navi-async-grpc-proxy
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-async-grpc-proxy-2.63.0/navi-async-grpc-proxy-2.63.0.tgz
+    version: 2.63.0
+  - apiVersion: v2
+    appVersion: 1.3.1
     created: "2026-12-02T14:56:51.766799256Z"
     description: Deployment for Navi async-grpc-proxy service
     digest: aed85ba138e33f63467661db9f8f0fd0d12b386a10d45b8cda94842989fb5555
@@ -12229,6 +12290,24 @@ entries:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-async-grpc-proxy-1.7.0/navi-async-grpc-proxy-1.7.0.tgz
     version: 1.7.0
   navi-async-matrix:
+  - apiVersion: v2
+    appVersion: 1.24.1
+    created: "2026-12-23T13:50:11.814334509Z"
+    dependencies:
+    - name: generic-chart
+      repository: file://../generic-chart
+      version: '*'
+    description: Service implements asynchronous API over Distance Matrix
+    digest: c6fc4ce7c0d3a7422cc135450a953b4f6d192df9cc098b39c765628a998e869e
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: navi-async-matrix
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-async-matrix-2.63.0/navi-async-matrix-2.63.0.tgz
+    version: 2.63.0
   - apiVersion: v2
     appVersion: 1.24.1
     created: "2026-12-02T14:56:52.086976835Z"
@@ -13535,6 +13614,27 @@ entries:
     version: 1.3.0
   navi-attractor:
   - apiVersion: v2
+    appVersion: 7.66.0.5
+    created: "2026-12-23T13:50:12.021946321Z"
+    dependencies:
+    - name: generic-chart
+      repository: file://../generic-chart
+      version: '*'
+    description: Attractor Helm chart
+    digest: 7aea9478197190aec05f686302d2744533663b1caf53fdc7c8713454a8c2eaa5
+    keywords:
+    - navi
+    - attractor
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: navi-attractor
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-attractor-2.63.0/navi-attractor-2.63.0.tgz
+    version: 2.63.0
+  - apiVersion: v2
     appVersion: 7.62.0.8
     created: "2026-12-02T14:56:52.372643493Z"
     dependencies:
@@ -14186,6 +14286,28 @@ entries:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-attractor-1.35.0/navi-attractor-1.35.0.tgz
     version: 1.35.0
   navi-back:
+  - apiVersion: v2
+    appVersion: 7.66.0.5
+    created: "2026-12-23T13:50:12.275313438Z"
+    dependencies:
+    - name: generic-chart
+      repository: file://../generic-chart
+      version: '*'
+    description: Navi backend helm chart for Kubernetes
+    digest: f1c1f351ed2c424d123cca66a84aee8e936929bdd6085c11a2b02b52d47ccef4
+    keywords:
+    - navi
+    - back
+    - backend
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: navi-back
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-back-2.63.0/navi-back-2.63.0.tgz
+    version: 2.63.0
   - apiVersion: v2
     appVersion: 7.62.0.8
     created: "2026-12-02T14:56:52.701880094Z"
@@ -16286,6 +16408,20 @@ entries:
     version: 0.1.2
   navi-castle:
   - apiVersion: v2
+    appVersion: 1.14.0
+    created: "2026-12-23T13:50:12.543656593Z"
+    description: Castle Helm chart for Kubernetes
+    digest: 2e9fd74f971d9b39b175db65c6b886aebb4b8d1f0212532985d38546b95ce81d
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: navi-castle
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-castle-2.63.0/navi-castle-2.63.0.tgz
+    version: 2.63.0
+  - apiVersion: v2
     appVersion: 1.13.2
     created: "2026-12-02T14:56:53.002641137Z"
     description: Castle Helm chart for Kubernetes
@@ -17784,6 +17920,27 @@ entries:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-castle-0.1.2/navi-castle-0.1.2.tgz
     version: 0.1.2
   navi-front:
+  - apiVersion: v2
+    appVersion: 1.32.0
+    created: "2026-12-23T13:50:12.815236325Z"
+    dependencies:
+    - name: generic-chart
+      repository: file://../generic-chart
+      version: '*'
+    description: Navigation front Helm chart for Kubernetes
+    digest: 1d616ca4019dc7af032cf015056705ac49930e6fb4f62f7fd544d189c6f1f36b
+    keywords:
+    - navi
+    - front
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: navi-front
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-front-2.63.0/navi-front-2.63.0.tgz
+    version: 2.63.0
   - apiVersion: v2
     appVersion: 1.31.3
     created: "2026-12-02T14:56:53.250925784Z"
@@ -19730,6 +19887,20 @@ entries:
   navi-restrictions:
   - apiVersion: v2
     appVersion: 1.0.3
+    created: "2026-12-23T13:50:13.07289181Z"
+    description: A Helm chart for Kubernetes to deploy Restrictions backend
+    digest: 498aab4b90e9c1d531edf2efe25f0b72e8b53c063dc029bd2e9e943fd0e873b9
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: navi-restrictions
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-restrictions-2.63.0/navi-restrictions-2.63.0.tgz
+    version: 2.63.0
+  - apiVersion: v2
+    appVersion: 1.0.3
     created: "2026-12-02T14:56:53.524611339Z"
     description: A Helm chart for Kubernetes to deploy Restrictions backend
     digest: 23756518c406f287e907c28f38f21692d364358176fbf34ac79384537ebc6537
@@ -20975,6 +21146,27 @@ entries:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-restrictions-1.1.2/navi-restrictions-1.1.2.tgz
     version: 1.1.2
   navi-router:
+  - apiVersion: v2
+    appVersion: 6.45.0.7
+    created: "2026-12-23T13:50:13.283475039Z"
+    dependencies:
+    - name: generic-chart
+      repository: file://../generic-chart
+      version: '*'
+    description: Navi router Helm chart for Kubernetes
+    digest: 0927aef63361a9f41432b56881fe95f7fb6016cfdd59dcd417ae9938640f285e
+    keywords:
+    - navi
+    - router
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: navi-router
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-router-2.63.0/navi-router-2.63.0.tgz
+    version: 2.63.0
   - apiVersion: v2
     appVersion: 6.44.0.8
     created: "2026-12-02T14:56:53.803030973Z"
@@ -22922,6 +23114,33 @@ entries:
   - annotations:
       category: Navigation
     apiVersion: v2
+    appVersion: 1.20.0
+    created: "2026-12-23T13:50:13.540174464Z"
+    dependencies:
+    - name: generic-chart
+      repository: file://../generic-chart
+      version: '*'
+    description: Splitter is tool for splitting distance matrix and pairs queries
+    digest: 06f1ca30d6ba4e70501bf74629dcbfc94b8a1be40d9f8e2fd6db8e012e5f02ec
+    home: https://github.com/2gis/on-premise-helm-charts
+    keywords:
+    - navi
+    - splitter
+    - navi-back
+    - dm
+    - distance matrix
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: navi-splitter
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-splitter-2.63.0/navi-splitter-2.63.0.tgz
+    version: 2.63.0
+  - annotations:
+      category: Navigation
+    apiVersion: v2
     appVersion: 1.19.0
     created: "2026-12-02T14:56:54.066724712Z"
     dependencies:
@@ -24513,6 +24732,29 @@ entries:
   navi-vrp-solver:
   - apiVersion: v2
     appVersion: 1.16.3
+    created: "2026-12-23T13:50:13.774433519Z"
+    dependencies:
+    - name: generic-chart
+      repository: file://../generic-chart
+      version: '*'
+    description: Navi VRP Solver helm chart for Kubernetes
+    digest: 07613312df099f407aaccbfb37994424d94b36472aa0d8a8cb868c7f45ed5d7b
+    keywords:
+    - navi
+    - vrp
+    - tsp
+    - solver
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: navi-vrp-solver
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-vrp-solver-2.63.0/navi-vrp-solver-2.63.0.tgz
+    version: 2.63.0
+  - apiVersion: v2
+    appVersion: 1.16.3
     created: "2026-12-02T14:56:54.37251212Z"
     dependencies:
     - name: generic-chart
@@ -25110,6 +25352,29 @@ entries:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-vrp-solver-1.39.0/navi-vrp-solver-1.39.0.tgz
     version: 1.39.0
   navi-vrp-task-manager:
+  - apiVersion: v2
+    appVersion: 1.16.3
+    created: "2026-12-23T13:50:14.103757827Z"
+    dependencies:
+    - name: generic-chart
+      repository: file://../generic-chart
+      version: '*'
+    description: Navi VRP Task Manager helm chart for Kubernetes
+    digest: 7a0c34f13eacfd4a873823ac905cf1c1df343e80e62175a41daa89285e6c95d6
+    keywords:
+    - navi
+    - vrp
+    - tsp
+    - task-manager
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: navi-vrp-task-manager
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/navi-vrp-task-manager-2.63.0/navi-vrp-task-manager-2.63.0.tgz
+    version: 2.63.0
   - apiVersion: v2
     appVersion: 1.16.3
     created: "2026-12-02T14:56:54.68899214Z"
@@ -28864,6 +29129,24 @@ entries:
   raster-js-api:
   - apiVersion: v2
     appVersion: 4.2.2
+    created: "2026-12-23T13:50:14.401794326Z"
+    dependencies:
+    - name: generic-chart
+      repository: file://../generic-chart
+      version: '*'
+    description: 2GIS Raster Maps API (MapsAPI 2.0, Leaflet-based) chart for On-Premise
+    digest: fc44c86d1df9765443d8e6874c07aa72db3e0dd43f952d28b785da88662ac1b5
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: raster-js-api
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/raster-js-api-2.63.0/raster-js-api-2.63.0.tgz
+    version: 2.63.0
+  - apiVersion: v2
+    appVersion: 4.2.2
     created: "2026-12-02T14:56:55.073929341Z"
     dependencies:
     - name: generic-chart
@@ -28971,6 +29254,20 @@ entries:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/raster-js-api-2.57.0/raster-js-api-2.57.0.tgz
     version: 2.57.0
   search-api:
+  - apiVersion: v2
+    appVersion: 7.113.0
+    created: "2026-12-23T13:50:14.660396151Z"
+    description: Search engine for catalog
+    digest: 1aa2fe292b6a095cfb081903f9cfa88016c0601ea4a98f63079282ebee42bf41
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: search-api
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/search-api-2.63.0/search-api-2.63.0.tgz
+    version: 2.63.0
   - apiVersion: v2
     appVersion: 7.113.0
     created: "2026-12-02T14:56:55.400832525Z"
@@ -30471,6 +30768,20 @@ entries:
     version: 0.1.2
   search-api-v8:
   - apiVersion: v2
+    appVersion: 8.40.2
+    created: "2026-12-23T13:50:14.898232311Z"
+    description: A distributed global search chart
+    digest: d35adc0815298639fe9a7e64b420016241d191bf69b4554da29e1a5af185a3bf
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: search-api-v8
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/search-api-v8-2.63.0/search-api-v8-2.63.0.tgz
+    version: 2.63.0
+  - apiVersion: v2
     appVersion: 8.40.1
     created: "2026-12-02T14:56:55.710426799Z"
     description: A distributed global search chart
@@ -30653,6 +30964,20 @@ entries:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/search-api-v8-2.50.0/search-api-v8-2.50.0.tgz
     version: 2.50.0
   stat-api:
+  - apiVersion: v2
+    appVersion: 0.2.8
+    created: "2026-12-23T13:50:15.140826924Z"
+    description: A Helm chart for Kubernetes to deploy Stat service
+    digest: 5582c0554ae151e9b7bdb24abce08e3829ae8842776311c6b9e47c549260088f
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: stat-api
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/stat-api-2.63.0/stat-api-2.63.0.tgz
+    version: 2.63.0
   - apiVersion: v2
     appVersion: 0.2.7
     created: "2026-12-02T14:56:55.995927062Z"
@@ -30864,6 +31189,20 @@ entries:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/stat-api-2.48.0/stat-api-2.48.0.tgz
     version: 2.48.0
   stat-receiver:
+  - apiVersion: v2
+    appVersion: 1.16.10
+    created: "2026-12-23T13:50:15.407737622Z"
+    description: A Helm chart for Kubernetes to deploy Stat Receiver
+    digest: 5933a6cc71ae73468d93c3f42e255873c3739100a1bab3b0bcdeca1af5139e8c
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: stat-receiver
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/stat-receiver-2.63.0/stat-receiver-2.63.0.tgz
+    version: 2.63.0
   - apiVersion: v2
     appVersion: 1.16.10
     created: "2026-12-02T14:56:56.297392949Z"
@@ -32057,6 +32396,20 @@ entries:
   staticmaps:
   - apiVersion: v2
     appVersion: 1.0.5
+    created: "2026-12-23T13:50:15.705651916Z"
+    description: A Helm chart for Kubernetes to deploy StaticMaps service
+    digest: 58ea4923e017a5e8d727c38f3c34db6a293e76640f8377ded4c7dfb5b4e0623c
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: staticmaps
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/staticmaps-2.63.0/staticmaps-2.63.0.tgz
+    version: 2.63.0
+  - apiVersion: v2
+    appVersion: 1.0.5
     created: "2026-12-02T14:56:56.572666803Z"
     description: A Helm chart for Kubernetes to deploy StaticMaps service
     digest: da040a5d41535886d427994be69d26bcd894783ade4c506bc5a5915e5b19b09e
@@ -32745,6 +33098,20 @@ entries:
   tilegen-api:
   - apiVersion: v2
     appVersion: 1.1.8
+    created: "2026-12-23T13:50:15.973709687Z"
+    description: API for generating vector tiles from user data
+    digest: b4d5bce30dc9bbedc1d656e0d888b7f66a77c56112a74179c1b203d6eabf4bf5
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: tilegen-api
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/tilegen-api-2.63.0/tilegen-api-2.63.0.tgz
+    version: 2.63.0
+  - apiVersion: v2
+    appVersion: 1.1.8
     created: "2026-12-02T14:56:56.892264587Z"
     description: API for generating vector tiles from user data
     digest: d848732b15451acde7d736f5d0594d9a9a8e60fc04c1a9557f4b38b1b073b638
@@ -33178,6 +33545,20 @@ entries:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/tilegen-api-1.35.0/tilegen-api-1.35.0.tgz
     version: 1.35.0
   tiles-api:
+  - apiVersion: v2
+    appVersion: 4.92.4
+    created: "2026-12-23T13:50:16.194968575Z"
+    description: Tiles API for getting cartographic data
+    digest: ab71bb1baa12668d7bca81d49ea111f9a33444930c4030c3cc6165adf688a299
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: tiles-api
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/tiles-api-2.63.0/tiles-api-2.63.0.tgz
+    version: 2.63.0
   - apiVersion: v2
     appVersion: 4.92.0
     created: "2026-12-02T14:56:57.162122857Z"
@@ -34678,6 +35059,24 @@ entries:
     version: 0.1.2
   traffic-proxy:
   - apiVersion: v2
+    appVersion: 1.32.0
+    created: "2026-12-23T13:50:16.455269988Z"
+    dependencies:
+    - name: generic-chart
+      repository: file://../generic-chart
+      version: '*'
+    description: A Helm chart for Kubernetes to deploy Proxy for traffic jams
+    digest: 81ebd3f8587619adcc9da689f038289351400184979be8160ffad0f4ac5244e3
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: traffic-proxy
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/traffic-proxy-2.63.0/traffic-proxy-2.63.0.tgz
+    version: 2.63.0
+  - apiVersion: v2
     appVersion: 1.31.3
     created: "2026-12-02T14:56:57.421832872Z"
     dependencies:
@@ -35982,6 +36381,20 @@ entries:
     version: 1.8.0
   twins-api:
   - apiVersion: v2
+    appVersion: 1.24.2
+    created: "2026-12-23T13:50:16.697330005Z"
+    description: A Helm chart for Kubernetes to deploy API Twins service
+    digest: a79003f19b77cc08d2fbda78c8bdafa3aabd909702a079bd96d3bc6d12753c13
+    maintainers:
+    - email: on-premise@2gis.com
+      name: 2gis
+      url: https://github.com/2gis
+    name: twins-api
+    type: application
+    urls:
+    - https://github.com/2gis/on-premise-helm-charts/releases/download/twins-api-2.63.0/twins-api-2.63.0.tgz
+    version: 2.63.0
+  - apiVersion: v2
     appVersion: 1.23.6
     created: "2026-12-02T14:56:57.652349976Z"
     description: A Helm chart for Kubernetes to deploy API Twins service
@@ -36921,4 +37334,4 @@ entries:
     urls:
     - https://github.com/2gis/on-premise-helm-charts/releases/download/zookeeper-1.5.2/zookeeper-1.5.2.tgz
     version: 1.5.2
-generated: "2026-12-21T10:26:14.368813647Z"
+generated: "2026-12-23T13:50:16.700346125Z"
