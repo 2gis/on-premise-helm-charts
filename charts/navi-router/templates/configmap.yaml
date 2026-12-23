@@ -136,7 +136,7 @@ data:
         {{- end }}
         {{ println "," }}
         "disabled_features": {
-          "simple_binary": {{ .Values.router.disabledFeatures.simpleBinary | default false }}          
+          "simple_binary": {{ .Values.router.disabledFeatures.simpleBinary | default false }}
         }
         {{ println "," }}
         "rps_limiter": {

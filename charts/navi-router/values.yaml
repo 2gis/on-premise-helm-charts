@@ -82,8 +82,8 @@ image:
 # @param router.telemetry.scheduleDelayMillis Interval of export of the buffered spans, ms
 # @param router.telemetry.maxExportBatchSize Max number of spans sent to the exporter in a single export call
 # @param router.disabledFeatures.simpleBinary Simple requests in binary format will be rejected
-# @param router.rpsLimiter.enabled Check HTTP-headers from RPS Limiter
-# @param router.rpsLimiter.dryRunMode Check headers, but don't block clients
+# @skip router.rpsLimiter.enabled
+# @skip router.rpsLimiter.dryRunMode
 # @extra router.localRestrictions.distanceBetweenPointsKm Max allowed distance between points
 # @skip router.localRestrictions.distanceBetweenPointsKm[0]
 # @extra router.localRestrictions.pointsCount Max allowed points count

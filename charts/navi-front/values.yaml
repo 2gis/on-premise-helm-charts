@@ -292,7 +292,7 @@ hullLocation: ''
 multimodLocation: ''
 
 
-# @section RPS Limiter sidecar
+# @section RPS Limiter sidecar, FOR FUTURE RELEASE.
 # Sidecar from [rps-limit](https://gitlab.2gis.ru/gefest/backend/rps-limiter/-/tree/master/deploy/k8s/rps-limit) library chart.
 # Its proxy port defaults to 8080. When enabled, the sidecar and nginx must listen on different ports.
 

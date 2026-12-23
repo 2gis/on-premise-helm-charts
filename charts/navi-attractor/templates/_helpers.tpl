@@ -290,7 +290,7 @@ Usage: include "config.distanceMatrixTopics" .
 {{- if hasKey . "priority" }}{{- $_ := set $topic "priority" (.priority | int) -}}{{- end -}}
 {{- if .metricTag }}{{- $_ := set $topic "metric_tag" .metricTag -}}{{- end -}}
 {{- if .statusTopic }}{{- $_ := set $topic "status_topic" .statusTopic -}}{{- end -}}
-{{- if ne 0 (get . "priority" | default 1 | int) }}{{- $enabled = add1 $enabled -}}{{- end -}}
+{{- if or (not (hasKey . "priority")) (ne (.priority | int) 0) }}{{- $enabled = add1 $enabled -}}{{- end -}}
 {{- $topics = append $topics $topic -}}
 {{- end -}}
 {{- if lt (.Values.kafka.handlersNumber | int) $enabled -}}

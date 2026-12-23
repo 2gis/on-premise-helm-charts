@@ -239,7 +239,7 @@ image:
 # @param naviback.restrictions.timeoutSeconds Timeout seconds for restrictions server
 # @param naviback.restrictions.indexName Restrictions index name. Possible values: `restrictions_index` and `default`. Use `default` to get custom restrictions from the Restrictions API service
 # @extra naviback.restrictions.filename Filename of the restrictions.
-# @param naviback.smartRoutes.enabled Enable smart routes. Leave with defaults.
+# @param naviback.smartRoutes.enabled Enable smart routes. Leave with defaults, FOR FUTURE RELEASE
 # @param naviback.smartRoutes.url URL of smart routes server
 # @param naviback.smartRoutes.projects List of projects to fetch smart routes for
 # @param naviback.smartRoutes.timeoutSeconds Timeout seconds for smart routes service
@@ -248,7 +248,7 @@ image:
 # @param naviback.smartRoutes.maxRetryIntervalMs Maximum retry interval for smart routes service in milliseconds
 # @param naviback.smartRoutes.maxRetries Maximum number of retries
 # @param naviback.smartRoutesThreadPoolSize Number of threads dedicated to smart routes
-# @param naviback.disabledFeatures.multipleRoutes Response will always return exactly one route
+# @param naviback.disabledFeatures.multipleRoutes Response will always return exactly one route, FOR FUTURE RELEASE.
 # @param naviback.etaDisplayOptions Overrides for top-level etaDisplayOptions. Values here take precedence
 # @param naviback.validation.enabled Enable validation responses and requests (used for internal tests)
 # @param naviback.validation.ctx.schemasFolder Path to folder with ctx JSON schemas
@@ -266,7 +266,7 @@ image:
 # @param naviback.tilesMetricsThreshold The value at which we send tiles metrics (used for internal tests)
 # @param naviback.engineUpdatePeriodSec The time interval between engine updates
 # @param naviback.lightweightMode The service will be started without some resources such as geometry, instructions and etc to reduce memory consumption
-# @param naviback.maxRoutesLength Maximum route lengths in meters for the release's routing types. Each entry contains routing_type and an integer max_route_length_m. An empty list uses the service defaults.
+# @param naviback.maxRoutesLength Maximum route lengths in meters for the release's routing types. Each entry contains routing_type (`car`, `pedestrian`, `truck`, `taxi`, `bicycle`, `emergency`, `scooter`, `motorcycle`) and an integer max_route_length_m. Example: [{routing_type: car, max_route_length_m: 500000}]. An empty list uses the service defaults.
 # @param naviback.hierarchies.enabled If SN cache available
 # @param naviback.hierarchies.skipPatches Skip patches in hierarchies cache, ignored if skipShortcuts set
 # @param naviback.hierarchies.skipShortcuts Skip shortcuts in SN cache

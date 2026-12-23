@@ -175,7 +175,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | `hullLocation`       | Override for default /get_hull                                                                   | `""`  |
 | `multimodLocation`   | Override for default /ctx_multi_mod and /find_platforms if enabled with `front.multimod.enabled` | `""`  |
 
-### RPS Limiter sidecar
+### RPS Limiter sidecar, FOR FUTURE RELEASE.
 
 | Name                                           | Description                                                                                                 | Value   |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------- |
