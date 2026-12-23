@@ -1,3 +1,78 @@
+## [2.63.0] (2026-12-23)
+
+#### Images
+```
+catalog-api
+	- catalog-importer:1.24.0
+	+ catalog-importer:1.24.1
+mapgl-js-api
+	- mapgl:1.82.0
+	+ mapgl:1.84.1
+navi-attractor
+	- navi-attractor:7.62.0.8
+	+ navi-attractor:7.66.0.5
+navi-back
+	- navi-back:7.62.0.8
+	+ navi-back:7.66.0.5
+navi-castle
+	- navi-castle:1.13.2
+	+ navi-castle:1.14.0
+	- navi-front:1.31.3
+	+ navi-front:1.32.0
+navi-front
+	- navi-front:1.31.3
+	+ navi-front:1.32.0
+navi-router
+	- navi-router:6.44.0.8
+	+ navi-router:6.45.0.7
+navi-splitter
+	- navi-splitter:1.19.0
+	+ navi-splitter:1.20.0
+search-api
+	- nginx-alpine:3.1.35
+	+ nginx-alpine:3.1.39
+search-api-v8
+	- search-api-v8-controller:8.40.1
+	+ search-api-v8-controller:8.40.2
+	- search-api-v8-data-adapter:8.40.1
+	+ search-api-v8-data-adapter:8.40.2
+	- search-api-v8-files-storage:8.40.1
+	+ search-api-v8-files-storage:8.40.2
+	- search-api-v8-head:8.40.1
+	+ search-api-v8-head:8.40.2
+	- search-api-v8-indexer:8.40.1
+	+ search-api-v8-indexer:8.40.2
+	- search-api-v8-ingress-router:8.40.1
+	+ search-api-v8-ingress-router:8.40.2
+	- search-api-v8-metrics-aggregator:0.1.1
+	+ search-api-v8-metrics-aggregator:3.3.0
+	- search-api-v8-segment-detector:8.40.1
+	+ search-api-v8-segment-detector:8.40.2
+	- search-api-v8-syncer:8.40.1
+	+ search-api-v8-syncer:8.40.2
+	- search-api-v8-unisearcher:8.40.1
+	+ search-api-v8-unisearcher:8.40.2
+stat-api
+	- stat-api-migrate:0.2.7
+	+ stat-api-migrate:0.2.8
+	- stat-api:0.2.7
+	+ stat-api:0.2.8
+tiles-api
+	- tiles-api-importer:4.92.0
+	+ tiles-api-importer:4.92.4
+	- tiles-api-proxy:4.92.0
+	+ tiles-api-proxy:4.92.4
+	- tiles-api:4.92.0
+	+ tiles-api:4.92.4
+traffic-proxy
+	- navi-front:1.31.3
+	+ navi-front:1.32.0
+twins-api
+	- twins-api:1.23.6
+	+ twins-api:1.24.2
+```
+[Full list of image versions](https://github.com/2gis/on-premise-helm-charts/blob/Platform-2.63.0/changelogs/platform/platform_image_versions.txt)
+
 ## [2.62.0] (2026-12-02)
 #### [Breaking-Changes](PLATFORM-Breaking-Changes.md#2620)
 #### Images

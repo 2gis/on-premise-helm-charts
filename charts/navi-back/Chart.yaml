@@ -6,8 +6,8 @@ keywords:
 - navi
 - back
 - backend
-version: 2.62.0
-appVersion: 7.62.0.8
+version: 2.63.0
+appVersion: 7.66.0.5
 dependencies:
 - name: generic-chart
   version: '*'

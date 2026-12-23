@@ -43,7 +43,7 @@ Elasticsearch, ClickHouse, Cassandra.
 | Компонент | Переменная | Версия |
 |-----------|-----------|--------|
 | Core | `versionCore` | 2.15.0 |
-| API Platform | `versionPlatform` | 2.62.0 |
+| API Platform | `versionPlatform` | 2.63.0 |
 | Pro | `versionPro` | 2.6.1 |
 | Citylens | `versionCitylens` | 2.3.0 |
 
