@@ -10,6 +10,10 @@ image:
 metrics:
   enabled: false
 
+# В sandbox Redis без аутентификации: keys подключается с пустым паролем.
+auth:
+  enabled: false
+
 master:
   resources:
     requests:
