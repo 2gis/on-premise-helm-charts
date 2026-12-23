@@ -1254,6 +1254,8 @@ defaultInitContainers:
 # PostgreSQL chart configuration
 # ref: https://github.com/bitnami/charts/blob/main/bitnami/postgresql/values.yaml
 # @param postgresql.enabled Switch to enable or disable the PostgreSQL helm chart
+# @param postgresql.image.repository PostgreSQL image repository
+# @param postgresql.image.tag PostgreSQL image tag (immutable tags are recommended)
 # @param postgresql.auth.postgresPassword Password for the "postgres" admin user. Ignored if `auth.existingSecret` with key `postgres-password` is provided
 # @param postgresql.auth.username Name for a custom user to create
 # @param postgresql.auth.password Password for the custom user to create
@@ -1264,6 +1266,9 @@ defaultInitContainers:
 #
 postgresql:
   enabled: false
+  image:
+    repository: bitnamilegacy/postgresql
+    tag: 17.6.0-debian-12-r4
   auth:
     postgresPassword: ""
     username: ""
