@@ -1,7 +1,7 @@
 {{- $protocol := ternary "https" "http" .Values.ingressTls }}
 ui:
   brand: 2gis
-  pages: "profile,signup,users,keys,license"
+  pages: "profile,signup,users,keys,license,status,playground,map_styles,update_manager"
   oauth:
     wellknownUrl: {{ $protocol }}://{{ .Values.platformIdIngress }}/realms/Platform/.well-known/openid-configuration
     clientId: platform-client
@@ -89,11 +89,3 @@ ui:
           - {{ .Values.platformIngress }}
         secretName: {{ .Values.tlsSecret }}
     {{- end }}
-
-  resources:
-    limits:
-      cpu: 250m
-      memory: 384Mi
-    requests:
-      cpu: 100m
-      memory: 256Mi
