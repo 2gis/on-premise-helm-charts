@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: navi-router
+  - name: {{ .Values.releasePrefix }}navi-router
     chart: {{ .Values.chartLocation }}/navi-router
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionPlatform }}

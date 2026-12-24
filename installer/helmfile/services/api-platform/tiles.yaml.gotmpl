@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: tiles-api
+  - name: {{ .Values.releasePrefix }}tiles-api
     chart: {{ .Values.chartLocation }}/tiles-api
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionPlatform }}
@@ -51,7 +51,7 @@ releases:
 {{- readFile $hooksPathMulti | fromYaml | toYaml | nindent 4 }}
 {{- end }}
 
-  - name: tiles-api-raster
+  - name: {{ .Values.releasePrefix }}tiles-api-raster
     chart: {{ .Values.chartLocation }}/tiles-api
     namespace: {{ .Values.namespace  }}
     version: {{ .Values.versionPlatform }}

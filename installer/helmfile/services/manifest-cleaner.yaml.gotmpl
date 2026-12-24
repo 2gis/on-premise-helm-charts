@@ -4,7 +4,7 @@ bases:
 
 ---
 releases:
-  - name: manifest-cleaner
+  - name: {{ .Values.releasePrefix }}manifest-cleaner
     chart: {{ .Values.chartLocation }}/manifest-cleaner
     version: 0.2.0
     namespace: {{ .Values.namespace }}
