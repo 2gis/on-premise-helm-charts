@@ -67,11 +67,11 @@
    ${HELMFILE_BASE}/../dgctl/pull.sh dgctl-config-<env>.yaml
    ```
 
-   **Загрузка вручную (docker run).** Обязательно монтируйте `-v $(pwd)/values:/values`, иначе сгенерированный `general.yaml` удаляется после запуска:
+   **Загрузка вручную (docker run).** Обязательно монтируйте директорию `auto_values` в `/values`, иначе сгенерированный `general.yaml` удалится после запуска:
    ```bash
    docker run --rm \
-     -v $(pwd)/dgctl-config.yaml:/dgctl-config.yaml \
-     -v $(pwd)/values:/values \
+     -v "$HELMFILE_VALUES/dgctl/dgctl-config-<env>.yaml":/dgctl-config.yaml \
+     -v "${HELMFILE_BASE}/../dgctl/auto_values":/values \
      --user $(id -u):$(id -g) \
      2gis/dgctl:3 \
      pull --config=/dgctl-config.yaml --apps-to-registry --generate-values
