@@ -13,6 +13,7 @@ releases:
     labels:
       group: api-platform
       service: catalog
+      ingressPaths: "api.ingress"
     values:
       - {{ .Values.basePath }}/../dgctl/auto_values/api-platform/general.yaml
       - {{ .Values.basePath }}/values/dgctl.yaml.gotmpl

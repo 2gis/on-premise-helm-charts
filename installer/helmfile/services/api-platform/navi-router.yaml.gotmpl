@@ -12,9 +12,18 @@ releases:
     labels:
       group: api-platform
       service: navi-router
+      ingressPaths: "ingress"
     values:
       - {{ .Values.basePath }}/values/dgctl.yaml.gotmpl
       - {{ .Values.basePath }}/values/api-platform/navi-router.yaml.gotmpl
+{{- $cv := printf "%s/values/_common.values.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $cv }}
+      - {{ $cv }}
+{{- end }}
+{{- $dep := printf "%s/values/api-platform/navi-router/_common.yaml.gotmpl" .Values.valuesPath -}}
+{{- if isFile $dep }}
+      - {{ $dep }}
+{{- end }}
 {{- $vp1 := printf "%s/values/api-platform/navi-router/%s.yaml.gotmpl" .Values.valuesPath .Environment.Name -}}
 {{- if isFile $vp1 }}
       - {{ $vp1 }}

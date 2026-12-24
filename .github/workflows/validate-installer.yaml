@@ -1,0 +1,26 @@
+name: Validate Installer States
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - master
+    paths:
+      - 'installer/helmfile/services/**'
+      - 'installer/scripts/validate-installer.py'
+      - 'charts/**/templates/**'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Validate installer states
+        run: python3 installer/scripts/validate-installer.py
