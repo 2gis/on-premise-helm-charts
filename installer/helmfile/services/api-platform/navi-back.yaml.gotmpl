@@ -54,8 +54,37 @@ releases:
       - name: naviback.simpleNetwork.emergency
         value: true
       {{- end }}
+{{- $sy := printf "%s/values/api-platform/navi-back/_common.set.yaml" $.Values.valuesPath -}}
+{{- if isFile $sy }}
+{{- readFile $sy | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $sy2 := printf "%s/values/api-platform/navi-back/%s.set.yaml" $.Values.valuesPath $.Environment.Name -}}
+{{- if isFile $sy2 }}
+{{- readFile $sy2 | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+    setTemplate:
+{{- $cf := printf "%s/values/_common.set.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $cf }}
+{{- readFile $cf | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f := printf "%s/values/api-platform/navi-back/_common.set.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $f }}
+{{- readFile $f | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/api-platform/navi-back/%s.set.yaml.gotmpl" $.Values.valuesPath $.Environment.Name -}}
+{{- if isFile $f2 }}
+{{- readFile $f2 | fromYaml | toYaml | nindent 6 }}
+{{- end }}
     values:
       - {{ $.Values.basePath }}/values/api-platform/navi-back.yaml.gotmpl
+{{- $cv := printf "%s/values/_common.values.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $cv }}
+      - {{ $cv }}
+{{- end }}
+{{- $dep := printf "%s/values/api-platform/navi-back/_common.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $dep }}
+      - {{ $dep }}
+{{- end }}
 {{- $vp1 := printf "%s/values/api-platform/navi-back/%s.yaml.gotmpl" $.Values.valuesPath $.Environment.Name -}}
 {{- if isFile $vp1 }}
       - {{ $vp1 }}
@@ -295,8 +324,41 @@ releases:
       {{- end }}
       - name: kafka.distanceMatrix.cancelTopic
         value: navi.{{ $.Environment.Name }}.cancel.topic
+{{- $sy := printf "%s/values/api-platform/navi-back/_common.set.yaml" $.Values.valuesPath -}}
+{{- if isFile $sy }}
+{{- readFile $sy | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $sy2 := printf "%s/values/api-platform/navi-back/%s.set.yaml" $.Values.valuesPath $.Environment.Name -}}
+{{- if isFile $sy2 }}
+{{- readFile $sy2 | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+    setTemplate:
+{{- $cf := printf "%s/values/_common.set.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $cf }}
+{{- readFile $cf | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $certsPath := printf "%s/values/api-platform/navi-back/_common-async.set.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $certsPath }}
+{{- readFile $certsPath | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f := printf "%s/values/api-platform/navi-back/_common.set.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $f }}
+{{- readFile $f | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/api-platform/navi-back/%s.set.yaml.gotmpl" $.Values.valuesPath $.Environment.Name -}}
+{{- if isFile $f2 }}
+{{- readFile $f2 | fromYaml | toYaml | nindent 6 }}
+{{- end }}
     values:
       - {{ $.Values.basePath }}/values/api-platform/navi-back.yaml.gotmpl
+{{- $cv := printf "%s/values/_common.values.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $cv }}
+      - {{ $cv }}
+{{- end }}
+{{- $depAsyncBase := printf "%s/values/api-platform/navi-back/_common.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $depAsyncBase }}
+      - {{ $depAsyncBase }}
+{{- end }}
 {{- $vp8 := printf "%s/values/api-platform/navi-back/%s.yaml.gotmpl" $.Values.valuesPath $.Environment.Name -}}
 {{- if isFile $vp8 }}
       - {{ $vp8 }}
@@ -358,8 +420,41 @@ releases:
         value: navi.{{ $.Environment.Name }}.attract.{{ $service.name | replace "-" "_" | replace "async_" "" }}.task.topic
       - name: kafka.distanceMatrix.cancelTopic
         value: navi.{{ $.Environment.Name }}.cancel.topic
+{{- $sy := printf "%s/values/api-platform/navi-back/_common.set.yaml" $.Values.valuesPath -}}
+{{- if isFile $sy }}
+{{- readFile $sy | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $sy2 := printf "%s/values/api-platform/navi-back/%s.set.yaml" $.Values.valuesPath $.Environment.Name -}}
+{{- if isFile $sy2 }}
+{{- readFile $sy2 | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+    setTemplate:
+{{- $cf := printf "%s/values/_common.set.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $cf }}
+{{- readFile $cf | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $certsPath := printf "%s/values/api-platform/navi-back/_common-async.set.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $certsPath }}
+{{- readFile $certsPath | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f := printf "%s/values/api-platform/navi-back/_common.set.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $f }}
+{{- readFile $f | fromYaml | toYaml | nindent 6 }}
+{{- end }}
+{{- $f2 := printf "%s/values/api-platform/navi-back/%s.set.yaml.gotmpl" $.Values.valuesPath $.Environment.Name -}}
+{{- if isFile $f2 }}
+{{- readFile $f2 | fromYaml | toYaml | nindent 6 }}
+{{- end }}
     values:
       - {{ $.Values.basePath }}/values/api-platform/navi-attractor.yaml.gotmpl
+{{- $cv := printf "%s/values/_common.values.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $cv }}
+      - {{ $cv }}
+{{- end }}
+{{- $depAttrAsyncBase := printf "%s/values/api-platform/navi-attractor/_common.yaml.gotmpl" $.Values.valuesPath -}}
+{{- if isFile $depAttrAsyncBase }}
+      - {{ $depAttrAsyncBase }}
+{{- end }}
 {{- $vp11 := printf "%s/values/api-platform/navi-attractor/%s.yaml.gotmpl" $.Values.valuesPath $.Environment.Name -}}
 {{- if isFile $vp11 }}
       - {{ $vp11 }}
