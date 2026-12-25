@@ -14,6 +14,14 @@ metadata:
   {{- end }}
 spec:
   replicas: {{ .Values.pagerenderer.pod.replicaCount }}
+  # GPU эксклюзивна — нельзя держать два Xorg одновременно.
+  # maxSurge: 0 → не создаём новый под, пока не погаснет старый.
+  # maxUnavailable: 1 → гасим старый, потом стартуем новый.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   revisionHistoryLimit: {{ .Values.pagerenderer.pod.revisionHistoryLimit }}
   selector:
     matchLabels:
@@ -141,11 +149,32 @@ spec:
               value: {{ .Values.pagerenderer.settings.memoryAdmissionTimeoutSeconds | quote }}
             - name: Common__ReleaseWebGlAfterMapScreen
               value: {{ .Values.pagerenderer.settings.releaseWebGlAfterMapScreen | quote }}
+            - name: ApiKey
+              valueFrom:
+                secretKeyRef:
+                  key: pagerendererApiKey
+                  name: {{ include "pro-api.secretName" . }}
             - name: LD_LIBRARY_PATH
               value: "/usr/lib/x86_64-linux-gnu:/usr/local/nvidia/lib64:/usr/local/nvidia/lib"
             - name: LIBGL_ALWAYS_SOFTWARE
               value: "0"
             - name: __GLX_VENDOR_LIBRARY_NAME
               value: "nvidia"
-
+            {{- if .Values.pagerenderer.pod.forceCpuRendering }}
+            - name: XORG_FORCE_DUMMY
+              value: "1"
+            {{- end }}
+          {{- if .Values.pagerenderer.pod.nvidiaHostDriverMount }}
+          volumeMounts:
+            - name: nvidia-xorg-modules
+              mountPath: /nvidia-host-drv
+              readOnly: true
+          {{- end }}
+      {{- if .Values.pagerenderer.pod.nvidiaHostDriverMount }}
+      volumes:
+        - name: nvidia-xorg-modules
+          hostPath:
+            path: /run/nvidia/driver/tmp/null
+            type: Directory
+      {{- end }}
 {{- end }}
