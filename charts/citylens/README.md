@@ -41,7 +41,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | Name                   | Description  | Value                          |
 | ---------------------- | ------------ | ------------------------------ |
 | `api.image.repository` | Repository.  | `2gis-on-premise/citylens-api` |
-| `api.image.tag`        | Tag.         | `1.18.3`                       |
+| `api.image.tag`        | Tag.         | `1.20.1`                       |
 | `api.image.pullPolicy` | Pull Policy. | `IfNotPresent`                 |
 
 ### Resources settings
@@ -134,7 +134,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | Name                   | Description  | Value                          |
 | ---------------------- | ------------ | ------------------------------ |
 | `web.image.repository` | Repository.  | `2gis-on-premise/citylens-web` |
-| `web.image.tag`        | Tag.         | `1.18.3`                       |
+| `web.image.tag`        | Tag.         | `1.20.1`                       |
 | `web.image.pullPolicy` | Pull Policy. | `IfNotPresent`                 |
 
 ### Resources settings
@@ -183,6 +183,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | `web.auth.clientSecret`  | Client Secret from keycloak. **Required**                                                                                                                                                                                  | `""`    |
 | `web.auth.verifySsl`     | Enable\Disable SSL check.                                                                                                                                                                                                  | `true`  |
 | `web.auth.pkce`          | Enable\Disable PKCE (Proof Key for Code Exchange) in Authorization Code flow.                                                                                                                                              | `false` |
+| `web.cookiesSecretKey`   | Secret key for signing session cookies, as a hex string. **Required**                                                                                                                                                      | `""`    |
 
 ### Custom settings
 
@@ -382,18 +383,20 @@ To learn more about configuration, architecture, and requirements, see the offic
 
 ### Citylens Lifecycle Controller worker's settings (depends on Detections Localizer worker)
 
-| Name                                                             | Description                                                                                                                                                               | Value  |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `worker.lifecycleController.scheduledLocalizationTimeoutMinutes` | Timeout in minutes after that track localization will be rescheduled if it was scheduled and not done.                                                                    | `1380` |
-| `worker.lifecycleController.minTrackLocalizationIntervalMinutes` | Interval in minutes between scheduling track detections localization again.                                                                                               | `10`   |
-| `worker.lifecycleController.revisionHistoryLimit`                | Revision history limit (used for [rolling back](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-to-a-previous-revision) a deployment). | `3`    |
-| `worker.lifecycleController.annotations`                         | Kubernetes [annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/).                                                                 | `{}`   |
-| `worker.lifecycleController.labels`                              | Kubernetes [labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).                                                                           | `{}`   |
-| `worker.lifecycleController.podAnnotations`                      | Kubernetes [annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/).                                                                 | `{}`   |
-| `worker.lifecycleController.podLabels`                           | Kubernetes [labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).                                                                           | `{}`   |
-| `worker.lifecycleController.nodeSelector`                        | Kubernetes pod [node selectors](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodeselector).                                                   | `{}`   |
-| `worker.lifecycleController.tolerations`                         | Kubernetes pod [tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/) settings.                                                     | `[]`   |
-| `worker.lifecycleController.affinity`                            | Kubernetes pod [affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#node-affinity) settings.                                               | `{}`   |
+| Name                                                                     | Description                                                                                                                                                               | Value  |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `worker.lifecycleController.scheduledLocalizationTimeoutMinutes`         | Timeout in minutes after that track localization will be rescheduled if it was scheduled and not done.                                                                    | `1380` |
+| `worker.lifecycleController.sweepIntervalSeconds`                        | Pause in seconds between lifecycle controller sweeps.                                                                                                                     | `30`   |
+| `worker.lifecycleController.predictionsCompletenessCheckIntervalMinutes` | Minimum interval in minutes between prediction completeness checks.                                                                                                       | `3`    |
+| `worker.lifecycleController.minTrackLocalizationIntervalMinutes`         | Deprecated and ignored since Citylens 1.20.0. Previously controlled the minimum interval between track localization attempts.                                             | `10`   |
+| `worker.lifecycleController.revisionHistoryLimit`                        | Revision history limit (used for [rolling back](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-to-a-previous-revision) a deployment). | `3`    |
+| `worker.lifecycleController.annotations`                                 | Kubernetes [annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/).                                                                 | `{}`   |
+| `worker.lifecycleController.labels`                                      | Kubernetes [labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).                                                                           | `{}`   |
+| `worker.lifecycleController.podAnnotations`                              | Kubernetes [annotations](https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/).                                                                 | `{}`   |
+| `worker.lifecycleController.podLabels`                                   | Kubernetes [labels](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/).                                                                           | `{}`   |
+| `worker.lifecycleController.nodeSelector`                                | Kubernetes pod [node selectors](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#nodeselector).                                                   | `{}`   |
+| `worker.lifecycleController.tolerations`                                 | Kubernetes pod [tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/) settings.                                                     | `[]`   |
+| `worker.lifecycleController.affinity`                                    | Kubernetes pod [affinity](https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/#node-affinity) settings.                                               | `{}`   |
 
 ### Citylens Dashboard batch events worker's settings
 
@@ -406,7 +409,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | Name                                               | Description                                                                                                                                                               | Value                              |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | `worker.dashboardBatchEvents.image.repository`     | Repository.                                                                                                                                                               | `2gis-on-premise/citylens-workers` |
-| `worker.dashboardBatchEvents.image.tag`            | Tag.                                                                                                                                                                      | `1.18.3`                           |
+| `worker.dashboardBatchEvents.image.tag`            | Tag.                                                                                                                                                                      | `1.20.1`                           |
 | `worker.dashboardBatchEvents.image.pullPolicy`     | Pull Policy.                                                                                                                                                              | `IfNotPresent`                     |
 | `worker.dashboardBatchEvents.logLevel`             | Worker's log level: 'DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'.                                                                                                      | `INFO`                             |
 | `worker.dashboardBatchEvents.revisionHistoryLimit` | Revision history limit (used for [rolling back](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#rolling-back-to-a-previous-revision) a deployment). | `3`                                |
@@ -424,7 +427,7 @@ To learn more about configuration, architecture, and requirements, see the offic
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
 | `migrations.enabled`                   | If migrations needed.                                                                                                   | `true`                              |
 | `migrations.image.repository`          | Repository.                                                                                                             | `2gis-on-premise/citylens-database` |
-| `migrations.image.tag`                 | Tag.                                                                                                                    | `1.18.0`                            |
+| `migrations.image.tag`                 | Tag.                                                                                                                    | `1.20.0`                            |
 | `migrations.image.pullPolicy`          | Pull Policy                                                                                                             | `IfNotPresent`                      |
 | `migrations.resources.requests.cpu`    | A CPU request.                                                                                                          | `100m`                              |
 | `migrations.resources.requests.memory` | A memory request.                                                                                                       | `1Gi`                               |
@@ -509,13 +512,14 @@ To learn more about configuration, architecture, and requirements, see the offic
 
 ### PRO integration (only when Pro reporter enabled)
 
-| Name                 | Description                                                                                           | Value  |
-| -------------------- | ----------------------------------------------------------------------------------------------------- | ------ |
-| `pro.baseUrl`        | PRO API URL. Ex: http(s)://pro-api.svc                                                                | `""`   |
-| `pro.key`            | PRO API auth token                                                                                    | `""`   |
-| `pro.verifySsl`      | Set to `false` if pro.baseUrl must be accessed via https without certificate validation. **Required** | `true` |
-| `pro.framesAssetId`  | PRO Frames asset id (used for filters actualization). Ex: your_frames_asset_name                      | `""`   |
-| `pro.objectsAssetId` | PRO Objects asset id (used for filters actualization). Ex: your_objects_asset_name                    | `""`   |
+| Name                 | Description                                                                                                 | Value  |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- | ------ |
+| `pro.baseUrl`        | PRO API URL. Ex: http(s)://pro-api.svc                                                                      | `""`   |
+| `pro.uiBaseUrl`      | PRO UI root URL for "Open in PRO" links (PRO/feedback). Set with `pro.baseUrl`. Ex: https://pro.example.com | `""`   |
+| `pro.key`            | PRO API auth token                                                                                          | `""`   |
+| `pro.verifySsl`      | Set to `false` if pro.baseUrl must be accessed via https without certificate validation. **Required**       | `true` |
+| `pro.framesAssetId`  | PRO Frames asset id (used for filters actualization). Ex: your_frames_asset_name                            | `""`   |
+| `pro.objectsAssetId` | PRO Objects asset id (used for filters actualization). Ex: your_objects_asset_name                          | `""`   |
 
 ### **Custom Certificate Authority**
 

@@ -38,6 +38,8 @@ data:
       postgres: {{ include "citylens.pgDSN"  . | squote }}
       postgres_pool_size: {{ .Values.web.pgPoolSize }}
       postgres_pool_max_overflow: {{ .Values.web.pgPoolMaxOverflow }}
+      postgres_pool_recycle_seconds: 1800
+      postgres_pool_timeout_seconds: 30
     kafka:
     {{- with .Values.kafka }}
       bootstrap_servers: {{ required "A valid .Values.kafka.bootstrap.servers entry required" .bootstrapServer | squote }}
@@ -95,9 +97,10 @@ data:
     {{- end }}
     pro:
       {{- with .Values.pro }}
+      ui_base_url: {{ .uiBaseUrl | squote }}
       client:
-        base_url: {{ .baseUrl }}
-        token: {{ .key }}
+        base_url: {{ .baseUrl | squote }}
+        token: {{ .key | squote }}
         verify_ssl: {{ .verifySsl }}
       {{- end }}
       topics:
@@ -130,14 +133,22 @@ data:
       header_links:
         {{- toYaml .Values.headerLinks | nindent 8 }}
         {{- if .Values.worker.tracksUploader.enabled }}
-        - reload_track
-        - reload_statuses
+        - type: dropdown
+          title: reload_track
+          links:
+            - reload_track
+            - reload_statuses
         {{- end }}
         {{- if .Values.worker.camcomSender.enabled }}
         - camcom_stats
         {{- end }}
         {{- if .Values.pro.baseUrl }}
-        - pro
+        - type: dropdown
+          title: pro
+          links:
+            - pro
+            - pro_feedback_frames
+            - pro_feedback_objects
         {{- end }}
       header_help_url: 'https://docs.google.com/document/d/1ypaEpklxfc9S5e7FdG2sWBT-WfIR_uZGvQp8X3Xrr0c'
       track_downloader:
