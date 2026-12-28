@@ -17,10 +17,10 @@ spec:
     kind: Deployment
     name: {{ include "citylens.routes.realtimeDataApi.name" $ }}
   updatePolicy:
-    updateMode: {{ .vpa.updateMode }}
+    updateMode: {{ .vpa.updateMode | quote }}
   resourcePolicy:
     containerPolicies:
-      - containerName:{{ include "citylens.routes.realtimeDataApi.name" $ }}
+      - containerName: {{ include "citylens.routes.realtimeDataApi.name" $ }}
         mode: Auto
         {{- with .vpa.minAllowed }}
         minAllowed:

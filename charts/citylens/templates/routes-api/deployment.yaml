@@ -12,7 +12,9 @@ metadata:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
+  {{- if not .Values.routes.api.hpa.enabled }}
   replicas: {{ .Values.routes.api.replicaCount }}
+  {{- end }}
   revisionHistoryLimit: {{ .Values.routes.api.revisionHistoryLimit }}
   {{- if .Values.routes.strategy }}
   strategy:
@@ -120,8 +122,6 @@ spec:
                 secretKeyRef:
                   key: postgresPassword
                   name: {{ include "citylens.routes.api.name" . }}-secret
-            - name: PgSettings__MultiTenantEnabled
-              value: {{ $.Values.routes.features.multiTenantEnabled | quote }}
 
             - name: Postgres__ReadOnly__ConnectionString
               value: {{ include "routes-api.connectionString" . }}
@@ -175,14 +175,10 @@ spec:
 
             - name: Features__AuthorizationEnabled
               value: {{ $.Values.routes.features.authorizationEnabled | quote }}
-            - name: Features__OidcMobileAuthorizationEnabled
-              value: {{ $.Values.routes.features.oidcMobileAuthorizationEnabled | quote }}
             - name: Features__CoverageRatioEnabled
               value: {{ $.Values.routes.features.coverageRatioEnabled | quote }}
             - name: Features__MultiTenantEnabled
-              value: {{ $.Values.routes.features.multiTenantEnabled | quote }}
-            - name: Features__LicenseEnabled
-              value: {{ $.Values.routes.features.licenseEnabled | quote }}
+              value: "true"
 
             - name: Features__AreaClusteringEnabled
               value: {{ $.Values.routes.features.areaClusteringEnabled | quote }}
@@ -194,6 +190,11 @@ spec:
               value: {{ $.Values.routes.features.incidentsEnabled | quote }}
             - name: Features__DriverStatusEnabled
               value: {{ $.Values.routes.features.driverStatusEnabled | quote }}
+
+            - name: Features__MapMatchingEnabled
+              value: {{ $.Values.routes.features.mapMatchingEnabled | quote }}
+            - name: Features__MapMatchingNavigationBuilderEnabled
+              value: {{ $.Values.routes.features.mapMatchingNavigationBuilderEnabled | quote }}
 
             - name: TasksAssetSettings__SystemAccessToken
               valueFrom:
@@ -247,3 +248,5 @@ spec:
                 secretKeyRef:
                   key: adminCookieSigningKey
                   name: {{ include "citylens.routes.api.name" . }}-secret
+            - name: Admin__SecureCookie
+              value: {{ required "A valid .Values.routes.adminCredentials.secureCookie entry required" $.Values.routes.adminCredentials.secureCookie | quote }}

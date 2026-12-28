@@ -12,7 +12,9 @@ metadata:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
+  {{- if not .Values.routes.realtimeDataApi.hpa.enabled }}
   replicas: {{ .Values.routes.realtimeDataApi.replicaCount }}
+  {{- end }}
   revisionHistoryLimit: {{ .Values.routes.realtimeDataApi.revisionHistoryLimit }}
   {{- if .Values.routes.strategy }}
   strategy:
