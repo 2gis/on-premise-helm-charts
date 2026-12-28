@@ -11,7 +11,7 @@ ui:
     safeHosts: '.*'
     secure: {{ .Values.ingressTls }}
   bffSecure: {{ .Values.ingressTls }}
-  playgrounds: mapgl,geocoder,directions,static
+  playgrounds: mapgl,geocoder,directions,static,searchbox
   status:
     mapgl: "MapGL JS={{ $protocol }}://{{ .Values.mapglIngress }},Tiles API={{ $protocol }}://{{ .Values.tilesMultiIngress }}/healthcheck"
     search: "Catalog API={{ $protocol }}://{{ .Values.catalogIngress }},Search API={{ $protocol }}://{{ .Values.searchIngress }}/v2/status"
