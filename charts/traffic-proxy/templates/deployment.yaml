@@ -1,24 +1,23 @@
 ---
-
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ include "generic-chart.fullname" . }}
-  {{- if .Values.annotations }}
+  {{- with .Values.annotations }}
   annotations:
-    {{- toYaml .Values.annotations | nindent 4 }}
+    {{- toYaml . | nindent 4 }}
   {{- end }}
   labels:
     {{- include "generic-chart.labels" . | nindent 4 }}
-  {{- if .Values.labels }}
-    {{- toYaml .Values.labels | nindent 4 }}
-  {{- end }}
+    {{- with .Values.labels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
 spec:
   replicas: {{ .Values.replicaCount }}
   revisionHistoryLimit: {{ .Values.revisionHistoryLimit }}
   {{- if .Values.strategy }}
   strategy:
-    {{- toYaml .Values.strategy | nindent 4 }}
+    {{- include "tplvalues.render" ( dict "value" .Values.strategy "context" $) | nindent 4 }}
   {{- end }}
   selector:
     matchLabels:
@@ -28,21 +27,60 @@ spec:
       annotations:
         checksum/config: {{ (include (print $.Template.BasePath "/configmap.yaml") $ | fromYaml).data | toYaml | sha256sum }}
         checksum/secret: {{ (include (print $.Template.BasePath "/secret.yaml") $ | fromYaml).stringData | toYaml | sha256sum }}
-      {{- with .Values.podAnnotations }}
+        {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
-      {{- end }}
+        {{- end }}
       labels:
         {{- include "generic-chart.selectorLabels" . | nindent 8 }}
-      {{- with .Values.podLabels }}
+        {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
-      {{- end }}
+        {{- end }}
     spec:
       enableServiceLinks: {{ .Values.enableServiceLinks }}
       terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "generic-chart.serviceAccountName" . }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.hostAliases }}
+      hostAliases:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      volumes:
+        - name: {{ include "generic-chart.name" . }}-configmap
+          configMap:
+            name: {{ include "generic-chart.fullname" . }}
+            defaultMode: 0644
+        {{- if .Values.proxy.locationDG }}
+        - name: {{ include "generic-chart.fullname" . }}-secret
+          secret:
+            secretName: {{ include "generic-chart.fullname" . }}-secret
+            defaultMode: 0644
+        {{- end }}
+        {{- if .Values.proxy.cache.enabled }}
+        - name: trafficcache
+          emptyDir: {}
+        {{- end }}
+      {{- with .Values.priorityClassName }}
+      priorityClassName: {{ . }}
+      {{- end }}
+      {{- with .Values.initContainers }}
+      initContainers:
+        {{- include "tplvalues.render" (dict "value" . "context" $) | nindent 8 }}
+      {{- end }}
       containers:
-        - name: {{ .Chart.Name }}
+        - name: {{ include "generic-chart.containerName" . }}
           image: {{ required "A valid .Values.dgctlDockerRegistry entry required" .Values.dgctlDockerRegistry }}/{{ .Values.image.repository }}:{{ .Values.image.tag }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           ports:
             - name: http
               containerPort: {{ required "A valid .Values.proxy.listen" .Values.proxy.listen }}
@@ -84,30 +122,16 @@ spec:
             - name: trafficcache
               mountPath: /var/cache/nginx/trafficcache
           {{- end }}
-      volumes:
-        - name: {{ include "generic-chart.name" . }}-configmap
-          configMap:
-            name: {{ include "generic-chart.fullname" . }}
-      {{- if .Values.proxy.locationDG }}
-        - name: {{ include "generic-chart.fullname" . }}-secret
-          secret:
-            secretName: {{ include "generic-chart.fullname" . }}-secret
-      {{- end }}
-      {{- if .Values.proxy.cache.enabled }}
-        - name: trafficcache
-          emptyDir: {}
-      {{- end }}
-      {{- with .Values.imagePullSecrets }}
-      imagePullSecrets:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
+        {{- with .Values.sidecars }}
+        {{- include "tplvalues.render" (dict "value" . "context" $) | nindent 8 }}
+        {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       {{- with .Values.affinity }}
       affinity:
-        {{- toYaml . | nindent 8 }}
+        {{- include "tplvalues.render" ( dict "value" . "context" $) | nindent 8 }}
       {{- end }}
       {{- with .Values.tolerations }}
       tolerations:
