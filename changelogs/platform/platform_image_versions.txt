@@ -1,5 +1,5 @@
 catalog-api
-	catalog-api:3.699.0
+	catalog-api:3.711.1
 	catalog-importer:1.24.1
 mapgl-js-api
 	mapgl:1.84.1
