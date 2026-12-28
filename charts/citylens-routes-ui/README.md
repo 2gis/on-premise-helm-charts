@@ -33,24 +33,30 @@ To learn more about configuration, architecture, and requirements, see the offic
 
 ### Environment
 
-| Name                           | Description                                                          | Value |
-| ------------------------------ | -------------------------------------------------------------------- | ----- |
-| `env.CATALOG_API_KEY`          | API key for catalog **Required**                                     | `""`  |
-| `env.CATALOG_API_URL`          | Catalog API base URL **Required**                                    | `""`  |
-| `env.MAPGL_API_URL`            | Map API base URL **Required**                                        | `""`  |
-| `env.MAPGL_COPYRIGHT_VARIANT`  | Copyright variant, can be '2gis', 'urbi' or empty                    | `""`  |
-| `env.MAPGL_DEFAULT_CENTER`     | Map center in 'lon,lat' format like '46.72185,24.70996' **Required** | `""`  |
-| `env.MAPGL_KEY`                | API key for mapgl **Required**                                       | `""`  |
-| `env.MAPGL_STYLE_ID_GRAYSCALE` | Map grayscale style ID                                               | `""`  |
-| `env.MAPGL_STYLE_ID_DAY`       | Map day style ID                                                     | `""`  |
-| `env.MAPGL_STYLE_ID_NIGHT`     | Map night style ID                                                   | `""`  |
-| `env.MAPGL_STYLE_ID_PASTEL`    | Map pastel style ID                                                  | `""`  |
-| `env.METRICS_API_URL`          | Metrics service endpoint                                             | `""`  |
-| `env.ROUTES_API_URL`           | Backend (citylens-routes-api) base URL **Required**                  | `""`  |
-| `env.SSO_API_URL`              | Single sign-on API URL **Required**                                  | `""`  |
-| `env.SSO_CLIENT_ID`            | OpenID client identifier for single sign-on **Required**             | `""`  |
-| `env.SSO_CLIENT_SECRET`        | OpenID client identifier for single sign-on **Required**             | `""`  |
-| `env.SSO_SCOPE`                | OpenID scope for single sign-on **Required**                         | `""`  |
+| Name                           | Description                                                            | Value |
+| ------------------------------ | ---------------------------------------------------------------------- | ----- |
+| `env.APP_DEEPLINK_SCHEME`      | URI scheme for mobile app deep links, without `://`.                   | `""`  |
+| `env.APP_APPSTORE_URL`         | App Store URL for the iOS app.                                         | `""`  |
+| `env.APP_GOOGLE_PLAY_URL`      | Google Play URL for the Android app.                                   | `""`  |
+| `env.CATALOG_API_KEY`          | API key for catalog **Required**                                       | `""`  |
+| `env.CATALOG_API_URL`          | Catalog API base URL **Required**                                      | `""`  |
+| `env.LICENSE_REQUEST_FORM_URL` | URL of the license request form.                                       | `""`  |
+| `env.MAPGL_API_URL`            | Map API base URL **Required**                                          | `""`  |
+| `env.MAPGL_COPYRIGHT_VARIANT`  | Copyright variant, can be '2gis', 'urbi' or empty                      | `""`  |
+| `env.MAPGL_DEFAULT_CENTER`     | Map center in 'lon,lat' format like '46.72185,24.70996' **Required**   | `""`  |
+| `env.MAPGL_KEY`                | API key for mapgl **Required**                                         | `""`  |
+| `env.MAPGL_STYLE_ID_GRAYSCALE` | Map grayscale style ID                                                 | `""`  |
+| `env.MAPGL_STYLE_ID_DAY`       | Map day style ID                                                       | `""`  |
+| `env.MAPGL_STYLE_ID_NIGHT`     | Map night style ID                                                     | `""`  |
+| `env.MAPGL_STYLE_ID_PASTEL`    | Map pastel style ID                                                    | `""`  |
+| `env.METRICS_API_URL`          | Metrics service endpoint                                               | `""`  |
+| `env.ROUTES_API_URL`           | Backend (citylens-routes-api) base URL **Required**                    | `""`  |
+| `env.SSO_API_URL`              | Single sign-on API URL **Required**                                    | `""`  |
+| `env.SSO_CLIENT_ID`            | OpenID client identifier for single sign-on **Required**               | `""`  |
+| `env.SSO_CLIENT_SECRET`        | OpenID client identifier for single sign-on **Required**               | `""`  |
+| `env.SSO_SCOPE`                | OpenID scope for single sign-on **Required**                           | `""`  |
+| `env.SUPPORT_EMAIL`            | Support email address for mailto links.                                | `""`  |
+| `env.HTTP_ENABLED`             | Set to `"true"` to allow HTTP deployments. Leave empty for HTTPS only. | `""`  |
 
 ### Common deployment settings
 
@@ -71,6 +77,12 @@ To learn more about configuration, architecture, and requirements, see the offic
 | `livenessProbe.enabled`         | Enable [livenessProbe](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/#configure-probes)                            | `true`    |
 | `containerPort`                 | Port on which application listen connection in container                                                                                                                  | `3000`    |
 | `progressDeadlineSeconds`       | Deadline                                                                                                                                                                  | `60`      |
+
+### OpenTelemetry settings
+
+| Name                   | Description                                                                                                              | Value |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----- |
+| `otelLogsCollectorUrl` | OpenTelemetry collector endpoint for receiving logs. Full URL including path, e.g. `http://otel-collector:4318/v1/logs`. | `""`  |
 
 ### Logs
 
